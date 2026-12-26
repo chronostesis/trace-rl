@@ -2,7 +2,7 @@
 
 # TRACE-RL
 
-**Trajectory-Aware Checkpoint Extrapolation, Prefix EMA Diagnostics, BF16 Deadzone Auditing, and `S16` MoE Subspace Adapters for RLVR**
+**Cut 42%–50% of Agentic RL / RLVR rollout compute while matching or beating full training — with FP32 `PrefixEMA`, `TRACE` SNR extrapolation, BF16 deadzone auditing, and `128×` `S16` MoE subspace adapters.**
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](https://www.python.org/)
@@ -23,7 +23,7 @@
   <img src="assets/fig1_overview.png" alt="TRACE-RL overview: FP32 trajectory tracking, BF16 deadzone auditing, length-guarded extrapolation, prefix EMA, and S16 MoE subspace adapters" width="100%">
 </p>
 
-<p><em>End-to-end diagnostic and acceleration toolkit for RLVR post-training — cut wasted RL steps, rescue training collapses without re-running rollouts, eliminate BF16 polar-zero corruption, and compress MoE expert updates by 128&times; in rank-16 Gram subspaces.</em></p>
+<p><em>Built by <a href="https://github.com/chronostesis">Chronostesis</a> for Agentic RL and coding-agent RLVR post-training — save <strong>42.4%–50.0%</strong> rollout compute/steps (<strong>+2.6–2.9 pp</strong> MBPP, <strong>+2.2 pp</strong> HumanEval r0), rescue late collapses without re-running rollouts (<strong>+28.3 pp</strong>), audit BF16 polar-zero corruption, and compress MoE expert updates by <strong>128&times;</strong> in rank-16 Gram subspaces.</em></p>
 
 </div>
 
@@ -218,13 +218,14 @@ We publish negative results and failure modes prominently so you do not waste co
 
 ## Citation
 
-If you use `trace-rl` in your research, please cite our anonymous submission placeholder (to be updated upon camera-ready release; see also [CITATION.cff](CITATION.cff)):
+If you use `trace-rl` in your research, please cite the software release below (the accompanying technical paper is forthcoming; see also [CITATION.cff](CITATION.cff)):
 
 ```bibtex
-@misc{trace_rl_2027_anonymous,
-  title  = {TRACE-RL: Trajectory-Aware Checkpoint Extrapolation, Prefix EMA Diagnostics, BF16 Deadzone Auditing, and S16 Subspace Adapters for RLVR},
-  author = {Anonymous Authors},
-  year   = {2027},
-  note   = {Under review. Placeholder citation to be updated upon camera-ready release. Software v0.1.0 (Apache-2.0).}
+@software{chronostesis_trace_rl_2026,
+  title  = {trace-rl: Cut Agentic RL and RLVR Rollout Compute with Prefix EMA, TRACE Extrapolation, BF16 Audits, and S16 MoE Subspace Adapters},
+  author = {Chronostesis},
+  year   = {2026},
+  url    = {https://github.com/chronostesis/trace-rl},
+  note   = {v0.1.0 (Apache-2.0). Accompanying technical paper forthcoming.}
 }
 ```

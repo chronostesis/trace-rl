@@ -1,8 +1,9 @@
 trace-rl
-Copyright 2026 TRACE-RL Authors
+Copyright 2026 Chronostesis
 
-This product includes software developed by the TRACE-RL Authors
-for trajectory-aware checkpoint extrapolation, prefix EMA diagnostics,
-BF16 quantization deadzone auditing, and low-rank MoE subspace adapters.
+This product includes software developed by Chronostesis
+for Agentic RL and RLVR trajectory-aware checkpoint extrapolation,
+prefix EMA diagnostics, BF16 quantization deadzone auditing, and
+low-rank MoE subspace adapters.
 
 Licensed under the Apache License, Version 2.0. See LICENSE for details.

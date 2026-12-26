@@ -1,9 +1,9 @@
 site_name: TRACE-RL
-site_description: Trajectory-Aware Checkpoint Extrapolation, Prefix EMA Diagnostics, BF16 Deadzone Auditing, and S16 Subspace Adapters for RLVR
-site_url: https://trace-rl.github.io/trace-rl/
-repo_url: https://github.com/trace-rl/trace-rl
-repo_name: trace-rl/trace-rl
-copyright: Copyright 2026 TRACE-RL Authors — Apache-2.0
+site_description: Cut 42%-50% Agentic RL & RLVR rollout compute while matching or beating full training — FP32 PrefixEMA, TRACE SNR gate, BF16 deadzone audit, and 128x S16 MoE subspace adapters.
+site_url: https://chronostesis.github.io/trace-rl/
+repo_url: https://github.com/chronostesis/trace-rl
+repo_name: chronostesis/trace-rl
+copyright: Copyright 2026 Chronostesis — Apache-2.0
 
 theme:
   name: material

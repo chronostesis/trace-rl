@@ -5,13 +5,15 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "trace-rl"
 version = "0.1.0"
-description = "Trajectory-Aware Checkpoint Extrapolation, Prefix EMA Diagnostics, BF16 Deadzone Auditing, and S16 Subspace Adapters for RLVR"
+description = "Cut 42%-50% Agentic RL & RLVR rollout compute without accuracy loss (+2.6-2.9 pp MBPP, +2.2 pp HumanEval, +28.3 pp collapse rescue, 128x MoE S16 compression). Drop-in FP32 PrefixEMA, TRACE SNR gate, BF16 deadzone audit & MoE subspace adapters."
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
 authors = [
-    { name = "TRACE-RL Authors" }
+    { name = "Chronostesis" }
 ]
 keywords = [
+    "agentic-rl",
+    "coding-agents",
     "reinforcement-learning",
     "llm",
     "rlvr",
@@ -47,9 +49,10 @@ all = ["safetensors>=0.4", "transformers>=4.40"]
 trace-rl = "trace_rl.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/trace-rl/trace-rl"
-Repository = "https://github.com/trace-rl/trace-rl"
-Issues = "https://github.com/trace-rl/trace-rl/issues"
+Homepage = "https://github.com/chronostesis/trace-rl"
+Documentation = "https://chronostesis.github.io/trace-rl/"
+Repository = "https://github.com/chronostesis/trace-rl"
+Issues = "https://github.com/chronostesis/trace-rl/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -7,7 +7,7 @@
 Clone the repository and install with your preferred optional extras:
 
 ```bash
-git clone https://github.com/trace-rl/trace-rl.git
+git clone https://github.com/chronostesis/trace-rl.git
 cd trace-rl
 
 # Minimal core (numpy + torch only)

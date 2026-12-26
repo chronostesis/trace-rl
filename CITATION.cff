@@ -1,14 +1,17 @@
 cff-version: 1.2.0
-title: "trace-rl: Trajectory-Aware Checkpoint Extrapolation and Subspace Adapters for RLVR"
+title: "trace-rl: Cut Agentic RL / RLVR Rollout Compute with Prefix EMA, TRACE Extrapolation, BF16 Audits, and S16 MoE Subspace Adapters"
 message: "If you use this software in your research, please cite it using the metadata below."
 type: software
 version: "0.1.0"
 date-released: "2026-12-26"
 license: "Apache-2.0"
 authors:
-  - name: "TRACE-RL Authors"
-repository-code: "https://github.com/trace-rl/trace-rl"
+  - name: "Chronostesis"
+repository-code: "https://github.com/chronostesis/trace-rl"
+url: "https://chronostesis.github.io/trace-rl/"
 keywords:
+  - agentic RL
+  - coding agents
   - reinforcement learning
   - large language models
   - RLVR

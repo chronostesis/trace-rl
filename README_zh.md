@@ -2,7 +2,7 @@
 
 # TRACE-RL
 
-**面向 RLVR 的轨迹感知检查点外推、前缀 EMA 诊断、BF16 死区审计与 `S16` MoE 子空间适配器**
+**削减 42%–50% 的 Agentic RL / RLVR rollout 算力而不掉点（甚至反超完整训练）——集成 FP32 `PrefixEMA`、`TRACE` SNR 外推、BF16 死区审计与 `128×` `S16` MoE 子空间适配器**
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](https://www.python.org/)
@@ -23,7 +23,7 @@
   <img src="assets/fig1_overview.png" alt="TRACE-RL 总览：FP32 轨迹追踪、BF16 死区审计、长度保护外推、前缀 EMA 与 S16 MoE 子空间适配器" width="100%">
 </p>
 
-<p><em>面向可验证奖励强化学习（RLVR）后训练的端到端诊断与加速工具包——削减无效训练步数、无需重跑采样即可挽救晚期崩溃、消除 BF16 极性零化失真，并将 MoE 专家参数更新在秩-16 Gram 子空间中压缩 128&times;。</em></p>
+<p><em>由 <a href="https://github.com/chronostesis">Chronostesis</a> 维护，面向 Agentic RL 与代码智能体 RLVR 后训练——节省 <strong>42.4%–50.0%</strong> rollout 算力/步数（<code>MBPP</code> <strong>+2.6–2.9 pp</strong>、<code>HumanEval r0</code> <strong>+2.2 pp</strong>），无需重跑采样即可挽救晚期崩溃（<strong>+28.3 pp</strong>），诊断 BF16 极性零化失真，并将 MoE 专家参数更新在秩-16 Gram 子空间中压缩 <strong>128&times;</strong>。</em></p>
 
 </div>
 
@@ -218,13 +218,14 @@ flowchart TD
 
 ## 引用方式
 
-如果在研究中使用了 `trace-rl`，请使用以下匿名占位引用（录用后将更新为 camera-ready 版本；另见 [CITATION.cff](CITATION.cff)）：
+如果在研究中使用了 `trace-rl`，请引用以下开源软件条目（配套技术论文即将发布；另见 [CITATION.cff](CITATION.cff)）：
 
 ```bibtex
-@misc{trace_rl_2027_anonymous,
-  title  = {TRACE-RL: Trajectory-Aware Checkpoint Extrapolation, Prefix EMA Diagnostics, BF16 Deadzone Auditing, and S16 Subspace Adapters for RLVR},
-  author = {Anonymous Authors},
-  year   = {2027},
-  note   = {Under review. Placeholder citation to be updated upon camera-ready release. Software v0.1.0 (Apache-2.0).}
+@software{chronostesis_trace_rl_2026,
+  title  = {trace-rl: Cut Agentic RL and RLVR Rollout Compute with Prefix EMA, TRACE Extrapolation, BF16 Audits, and S16 MoE Subspace Adapters},
+  author = {Chronostesis},
+  year   = {2026},
+  url    = {https://github.com/chronostesis/trace-rl},
+  note   = {v0.1.0 (Apache-2.0). Accompanying technical paper forthcoming.}
 }
 ```
