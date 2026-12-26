@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trace-rl"
+version = "0.1.0"
+description = "Trajectory-Aware Checkpoint Extrapolation, Prefix EMA Diagnostics, BF16 Deadzone Auditing, and S16 Subspace Adapters for RLVR"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [
+    { name = "TRACE-RL Authors" }
+]
+keywords = [
+    "reinforcement-learning",
+    "llm",
+    "rlvr",
+    "grpo",
+    "checkpoint-averaging",
+    "ema",
+    "extrapolation",
+    "bfloat16",
+    "mixture-of-experts",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.24",
+    "torch>=2.1",
+]
+
+[project.optional-dependencies]
+safetensors = ["safetensors>=0.4"]
+hf = ["transformers>=4.40"]
+dev = ["pytest>=7.4", "safetensors>=0.4", "transformers>=4.40"]
+all = ["safetensors>=0.4", "transformers>=4.40"]
+
+[project.scripts]
+trace-rl = "trace_rl.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/trace-rl/trace-rl"
+Repository = "https://github.com/trace-rl/trace-rl"
+Issues = "https://github.com/trace-rl/trace-rl/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,8 @@
+trace-rl
+Copyright 2026 TRACE-RL Authors
+
+This product includes software developed by the TRACE-RL Authors
+for trajectory-aware checkpoint extrapolation, prefix EMA diagnostics,
+BF16 quantization deadzone auditing, and low-rank MoE subspace adapters.
+
+Licensed under the Apache License, Version 2.0. See LICENSE for details.

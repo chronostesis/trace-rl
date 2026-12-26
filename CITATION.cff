@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "trace-rl: Trajectory-Aware Checkpoint Extrapolation and Subspace Adapters for RLVR"
+message: "If you use this software in your research, please cite it using the metadata below."
+type: software
+version: "0.1.0"
+date-released: "2026-12-26"
+license: "Apache-2.0"
+authors:
+  - name: "TRACE-RL Authors"
+repository-code: "https://github.com/trace-rl/trace-rl"
+keywords:
+  - reinforcement learning
+  - large language models
+  - RLVR
+  - GRPO
+  - checkpoint averaging
+  - trajectory extrapolation
+  - bfloat16
+  - mixture of experts

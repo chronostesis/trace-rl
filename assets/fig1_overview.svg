@@ -1,0 +1,345 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 368" width="1000" height="368" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif">
+  <defs>
+    <!-- Soft architectural gradients -->
+    <linearGradient id="bgManifold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eef2f6"/>
+    </linearGradient>
+    <linearGradient id="trustRibbon" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1b76d2" stop-opacity="0.10"/>
+      <stop offset="55%" stop-color="#0d9488" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1b76d2" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="hazardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b91c1c" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#b91c1c" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#483e8c" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#483e8c" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="tealCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="blueCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="indigoCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="coralCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff7ed"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="klFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b91c1c" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0d9488" stop-opacity="0.05"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.2" stdDeviation="1.6" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+
+    <!-- Crisp pure-black & colored arrowheads -->
+    <marker id="arrBlk" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9.2 5 L 0 8.6 z" fill="#000000"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto">
+      <path d="M 0 1.4 L 9.2 5 L 0 8.6 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1b76d2"/>
+    </marker>
+    <marker id="arrInd" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#483e8c"/>
+    </marker>
+    <marker id="arrCoral" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc8969"/>
+    </marker>
+    <clipPath id="clipManifold">
+      <rect x="24" y="40" width="430" height="196" rx="6"/>
+    </clipPath>
+    <clipPath id="clipM3">
+      <rect x="502" y="244" width="212" height="82" rx="3"/>
+    </clipPath>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect x="0" y="0" width="1000" height="368" fill="#ffffff"/>
+
+  <!-- ===================== PANEL (a): FAILURE GEOMETRY ===================== -->
+  <rect x="10" y="10" width="458" height="348" rx="9" fill="#ffffff" stroke="#000000" stroke-width="1.35"/>
+  <!-- Clean header rule -->
+  <text x="239" y="29" text-anchor="middle" font-size="11.8" font-weight="600" fill="#000000" letter-spacing="0.2">(a) Failure geometry of naive extrapolation</text>
+
+  <!-- Main Manifold Canvas -->
+  <rect x="24" y="40" width="430" height="196" rx="6" fill="url(#bgManifold)" stroke="#000000" stroke-width="0.9"/>
+  <g clip-path="url(#clipManifold)">
+    <line x1="56" y1="40" x2="56" y2="236" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="90" y1="40" x2="90" y2="236" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="124" y1="40" x2="124" y2="236" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="158" y1="40" x2="158" y2="236" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="192" y1="40" x2="192" y2="236" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="226" y1="40" x2="226" y2="236" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="260" y1="40" x2="260" y2="236" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="294" y1="40" x2="294" y2="236" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="328" y1="40" x2="328" y2="236" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="362" y1="40" x2="362" y2="236" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="396" y1="40" x2="396" y2="236" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="430" y1="40" x2="430" y2="236" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="24" y1="66" x2="454" y2="66" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="24" y1="96" x2="454" y2="96" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="24" y1="126" x2="454" y2="126" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="24" y1="156" x2="454" y2="156" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="24" y1="186" x2="454" y2="186" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/><line x1="24" y1="216" x2="454" y2="216" stroke="#cbd5e1" stroke-width="0.45" stroke-dasharray="2,3"/>
+
+    <!-- Subtle hazard collapse zone bottom-right -->
+    <polygon points="24,186 454,158 454,236 24,236" fill="url(#hazardGrad)"/>
+    <line x1="24" y1="186" x2="454" y2="158" stroke="#b91c1c" stroke-width="0.8" stroke-dasharray="3,3" stroke-opacity="0.65"/>
+
+    <!-- Curved KL Trust-Region Ribbon hugging the concave trajectory -->
+    <path d="M 48,188 C 110,122 215,96 368,96 L 372,138 C 232,138 135,158 76,208 Z"
+          fill="url(#trustRibbon)" stroke="#0d9488" stroke-width="0.8" stroke-opacity="0.55" stroke-dasharray="3,2"/>
+
+    <!-- Concave true RLVR trajectory -->
+    <path d="M 62,197 C 118,136 218,118 358,116" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>
+
+    <!-- Linear tangent overshoot exiting trust region -->
+    <line x1="62" y1="197" x2="298" y2="62" stroke="#b91c1c" stroke-width="2.0" stroke-dasharray="5,3.5" marker-end="url(#arrRed)"/>
+
+    <!-- KL-free drift plunging into collapse region -->
+    <path d="M 140,145 C 218,144 265,176 346,214" fill="none" stroke="#dc8969" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arrCoral)"/>
+
+    <!-- Checkpoints -->
+    <circle cx="62" cy="197" r="4.8" fill="#64748b" stroke="#000000" stroke-width="0.9"/>
+    <circle cx="140" cy="145" r="5.1" fill="#1b76d2" stroke="#000000" stroke-width="0.9"/>
+    <circle cx="358" cy="116" r="5.2" fill="#0f172a" stroke="#000000" stroke-width="0.9"/>
+    <!-- Red X at overshoot -->
+    <g transform="translate(306,57)" stroke="#b91c1c" stroke-width="2.3" stroke-linecap="round">
+      <line x1="-5" y1="-5" x2="5" y2="5"/>
+      <line x1="5" y1="-5" x2="-5" y2="5"/>
+    </g>
+
+    <!-- Subtle decorative iso-loss contours upper left -->
+    <ellipse cx="366" cy="116" rx="46" ry="20" fill="none" stroke="#0d9488" stroke-width="0.55" stroke-opacity="0.30"/>
+    <ellipse cx="366" cy="116" rx="22" ry="10" fill="none" stroke="#0d9488" stroke-width="0.55" stroke-opacity="0.45"/>
+
+    <!-- Minimal geometric tags inside manifold -->
+    <text x="58" y="218" text-anchor="middle" font-size="10.2" font-style="italic" font-family="Georgia, serif" fill="#0f172a">θ<tspan dy="2.5" font-size="7.4" font-style="normal">0</tspan></text>
+    <text x="128" y="130" text-anchor="end" font-size="9.6" font-style="italic" font-family="Georgia, serif" fill="#1b76d2">θ<tspan dy="2.5" font-size="7.1" font-style="normal">T<tspan dy="1.5" font-size="6.0">cut</tspan></tspan></text>
+    <text x="366" y="106" text-anchor="middle" font-size="9.6" font-style="italic" font-family="Georgia, serif" fill="#0f172a">θ<tspan dy="2.5" font-size="7.1" font-style="normal">T<tspan dy="1.5" font-size="6.0">end</tspan></tspan></text>
+
+    <!-- Trust region ribbon label -->
+    <text x="278" y="134" text-anchor="middle" font-size="7.9" fill="#0f766e" letter-spacing="0.2">KL trust region</text>
+
+    <!-- Tangent overshoot badge -->
+    <rect x="319" y="47" width="124" height="32" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#b91c1c" stroke-width="0.85"/>
+    <text x="381" y="60.5" text-anchor="middle" font-size="8.7" font-weight="600" fill="#b91c1c">Tangent overshoot</text>
+    <text x="381" y="73.5" text-anchor="middle" font-size="7.8" fill="#333333">L₂: 2.220 vs 0.925</text>
+
+    <!-- Concave trajectory label (floating cleanly above ribbon) -->
+    <text x="234" y="96" text-anchor="middle" font-size="8.0" fill="#0f172a" font-style="italic" paint-order="stroke" stroke="#f3f6fa" stroke-width="3">concave RLVR arc</text>
+
+    <!-- Collapse zone badge -->
+    <rect x="322" y="191" width="122" height="32" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#dc8969" stroke-width="0.9"/>
+    <text x="383" y="204.5" text-anchor="middle" font-size="8.7" font-weight="600" fill="#9a3412">KL-free collapse</text>
+    <text x="383" y="217.5" text-anchor="middle" font-size="7.8" fill="#333333">trunc. 96.5% (120-step)</text>
+
+    <!-- Coordinate axes labels -->
+    <text x="34" y="53" font-size="7.6" fill="#475569">functional manifold</text>
+  </g>
+
+  <!-- Bottom Micro-Panel 1: BF16 Deadzone -->
+  <rect x="24" y="246" width="208" height="101" rx="6" fill="#ffffff" stroke="#000000" stroke-width="0.85" filter="url(#cardShadow)"/>
+  <rect x="24" y="246" width="208" height="19" rx="6" fill="#f8fafc"/>
+  <line x1="24" y1="265" x2="232" y2="265" stroke="#e2e8f0" stroke-width="0.7"/>
+  <rect x="24" y="256" width="208" height="9" fill="#f8fafc"/>
+  <text x="128" y="259" text-anchor="middle" font-size="8.5" font-weight="600" fill="#0f172a">BF16 deadzone</text>
+
+  <!-- Deadzone band -->
+  <rect x="92" y="272" width="74" height="56" fill="#b91c1c" fill-opacity="0.10"/>
+  <line x1="92" y1="272" x2="92" y2="328" stroke="#b91c1c" stroke-width="0.6" stroke-dasharray="2,2"/>
+  <line x1="166" y1="272" x2="166" y2="328" stroke="#b91c1c" stroke-width="0.6" stroke-dasharray="2,2"/>
+  <!-- Plot axes -->
+  <line x1="42" y1="328" x2="216" y2="328" stroke="#000000" stroke-width="0.75"/>
+  <line x1="42" y1="271" x2="42" y2="328" stroke="#000000" stroke-width="0.75"/>
+  <!-- Continuous FP32 line -->
+  <line x1="46" y1="326" x2="212" y2="274" stroke="#1b76d2" stroke-width="1.4" stroke-dasharray="3,2"/>
+  <!-- Staircase BF16 -->
+  <path d="M 46,326 L 68,326 L 68,314 L 92,314 L 92,300 L 166,300 L 166,286 L 190,286 L 190,274 L 212,274" fill="none" stroke="#b91c1c" stroke-width="1.7"/>
+  <!-- Labels -->
+  <text x="129" y="294" text-anchor="middle" font-size="7.4" fill="#b91c1c">±0.5 ULP</text>
+  <text x="129" y="340" text-anchor="middle" font-size="7.8" fill="#333333">89% → 0 · 1.78× S₄ loss</text>
+  <text x="53" y="280" font-size="6.8" fill="#1b76d2">FP32</text>
+  <text x="180" y="317" font-size="6.8" fill="#b91c1c">BF16</text>
+
+  <!-- Bottom Micro-Panel 2: Truncation Cliff -->
+  <rect x="246" y="246" width="208" height="101" rx="6" fill="#ffffff" stroke="#000000" stroke-width="0.85" filter="url(#cardShadow)"/>
+  <rect x="246" y="246" width="208" height="19" rx="6" fill="#f8fafc"/>
+  <rect x="246" y="256" width="208" height="9" fill="#f8fafc"/>
+  <line x1="246" y1="265" x2="454" y2="265" stroke="#e2e8f0" stroke-width="0.7"/>
+  <text x="350" y="259" text-anchor="middle" font-size="8.5" font-weight="600" fill="#0f172a">KL truncation cliff</text>
+
+  <!-- Cliff zone highlight -->
+  <rect x="379" y="272" width="52" height="54" fill="#0d9488" fill-opacity="0.11"/>
+  <!-- Axes -->
+  <line x1="270" y1="326" x2="440" y2="326" stroke="#000000" stroke-width="0.75"/>
+  <line x1="270" y1="272" x2="270" y2="326" stroke="#000000" stroke-width="0.75"/>
+  <!-- Area & polyline -->
+  <polygon points="276.0,326 276.0,276.0 328.4,315.5 379.2,311.4 430.0,325.6 430.0,326" fill="url(#klFill)"/>
+  <polyline points="276.0,276.0 328.4,315.5 379.2,311.4 430.0,325.6" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+  <circle cx="276.0" cy="276.0" r="3.2" fill="#b91c1c" stroke="#000" stroke-width="0.7"/><circle cx="328.4" cy="315.5" r="3.2" fill="#dc8969" stroke="#000" stroke-width="0.7"/><circle cx="379.2" cy="311.4" r="3.2" fill="#dc8969" stroke="#000" stroke-width="0.7"/><circle cx="430.0" cy="325.6" r="3.2" fill="#0d9488" stroke="#000" stroke-width="0.7"/>
+  <!-- Minimal ticks & callout -->
+  <text x="266" y="279" text-anchor="end" font-size="6.3" fill="#475569">100%</text>
+  <text x="266" y="328" text-anchor="end" font-size="6.3" fill="#475569">0%</text>
+  <text x="276" y="334.5" text-anchor="middle" font-size="6.3" fill="#475569">0</text>
+  <text x="328" y="334.5" text-anchor="middle" font-size="6.3" fill="#475569">.01</text>
+  <text x="379" y="334.5" text-anchor="middle" font-size="6.3" fill="#475569">.02</text>
+  <text x="430" y="334.5" text-anchor="middle" font-size="6.3" fill="#0f766e" font-weight="600">.04</text>
+  <text x="355" y="343.2" text-anchor="middle" font-size="6.7" fill="#333333">KL coefficient β</text>
+  <text x="404" y="284" text-anchor="middle" font-size="7.1" font-weight="600" fill="#0f766e">~38× drop</text>
+  <text x="404" y="293.5" text-anchor="middle" font-size="5.8" fill="#0f766e">(stop30)</text>
+
+  <!-- Central connector bridge (a) -> (b) -->
+  <line x1="468" y1="184" x2="480" y2="184" stroke="#000000" stroke-width="1.5" marker-end="url(#arrBlk)"/>
+
+  <!-- ===================== PANEL (b): TRACE 2x2 ARCHITECTURE ===================== -->
+  <rect x="482" y="10" width="508" height="348" rx="9" fill="#ffffff" stroke="#000000" stroke-width="1.35"/>
+  <text x="736" y="29" text-anchor="middle" font-size="11.8" font-weight="600" fill="#000000" letter-spacing="0.2">(b) <tspan font-weight="700" fill="#0f766e">TRACE</tspan>: trust-region denoising, guard &amp; subspace</text>
+
+  <!-- Subtle flow backbone behind modules -->
+  <rect x="492" y="38" width="488" height="311" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.6"/>
+
+  <!-- === MODULE 1 (Top-Left): KL-Anchored FP32 Prefix === -->
+  <g filter="url(#cardShadow)">
+    <rect x="500" y="46" width="224" height="138" rx="7" fill="url(#tealCard)" stroke="#000000" stroke-width="0.95"/>
+  </g>
+  <circle cx="515" cy="61" r="8.2" fill="#0d9488" stroke="#000000" stroke-width="0.7"/>
+  <text x="515" y="64.5" text-anchor="middle" font-size="8.7" font-weight="700" fill="#ffffff">1</text>
+  <text x="529" y="64.2" font-size="9.4" font-weight="600" fill="#0f172a">KL-anchored FP32 prefix</text>
+
+  <!-- Mini curved trust-region band with 3 checkpoints + EMA diamond -->
+  <rect x="512" y="76" width="200" height="78" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.65"/>
+  <path d="M 526,136 C 562,96 626,86 694,90 L 694,120 C 632,116 574,124 544,148 Z"
+        fill="#0d9488" fill-opacity="0.16" stroke="#0d9488" stroke-width="0.8" stroke-dasharray="2.5,2"/>
+  <path d="M 532,140 C 566,108 626,100 688,102" fill="none" stroke="#1b76d2" stroke-width="1.8"/>
+  <!-- Noisy dots -->
+  <circle cx="552" cy="129" r="3.8" fill="#1b76d2" stroke="#000" stroke-width="0.65"/>
+  <circle cx="585" cy="109" r="3.8" fill="#1b76d2" stroke="#000" stroke-width="0.65"/>
+  <circle cx="622" cy="111" r="3.8" fill="#1b76d2" stroke="#000" stroke-width="0.65"/>
+  <!-- Dotted average lines to EMA diamond -->
+  <line x1="552" y1="129" x2="604" y2="105" stroke="#0d9488" stroke-width="0.8" stroke-dasharray="2,1.5"/>
+  <line x1="585" y1="109" x2="604" y2="105" stroke="#0d9488" stroke-width="0.8" stroke-dasharray="2,1.5"/>
+  <line x1="622" y1="111" x2="604" y2="105" stroke="#0d9488" stroke-width="0.8" stroke-dasharray="2,1.5"/>
+  <polygon points="604,97.5 611.5,105 604,112.5 596.5,105" fill="#0d9488" stroke="#000" stroke-width="0.8"/>
+  <!-- Extrapolated horizon dashed arrow -->
+  <path d="M 612,104 L 682,101" fill="none" stroke="#0f172a" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#arrBlk)"/>
+  <text x="552" y="143" text-anchor="middle" font-size="6.8" font-family="Georgia, serif" font-style="italic" fill="#334155">θ₁₀</text>
+  <text x="585" y="122" text-anchor="middle" font-size="6.8" font-family="Georgia, serif" font-style="italic" fill="#334155">θ₂₀</text>
+  <text x="624" y="124" text-anchor="middle" font-size="6.8" font-family="Georgia, serif" font-style="italic" fill="#334155">θ₃₀</text>
+  <text x="604" y="88" text-anchor="middle" font-size="7.4" font-weight="600" fill="#0f766e" paint-order="stroke" stroke="#ffffff" stroke-width="3">EMA / prefix</text>
+  <text x="682" y="114" text-anchor="middle" font-size="6.8" fill="#475569">T*</text>
+  <text x="526" y="91" font-size="6.8" fill="#0f766e">β = 0.04</text>
+
+  <!-- Compact pill badge -->
+  <rect x="512" y="160" width="96" height="16" rx="8" fill="#0d9488" fill-opacity="0.14" stroke="#0d9488" stroke-width="0.6"/>
+  <text x="560" y="170.8" text-anchor="middle" font-size="7.3" font-weight="600" fill="#0f766e">50% train budget</text>
+  <rect x="614" y="160" width="98" height="16" rx="8" fill="#1b76d2" fill-opacity="0.12" stroke="#1b76d2" stroke-width="0.6"/>
+  <text x="663" y="170.8" text-anchor="middle" font-size="7.3" font-weight="600" fill="#1d4ed8">FP32 master</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="724" y1="115" x2="746" y2="115" stroke="#000000" stroke-width="1.35" marker-end="url(#arrBlk)"/>
+
+  <!-- === MODULE 2 (Top-Right): Rank-1 SNR Gate === -->
+  <g filter="url(#cardShadow)">
+    <rect x="748" y="46" width="224" height="138" rx="7" fill="url(#blueCard)" stroke="#000000" stroke-width="0.95"/>
+  </g>
+  <circle cx="763" cy="61" r="8.2" fill="#1b76d2" stroke="#000000" stroke-width="0.7"/>
+  <text x="763" y="64.5" text-anchor="middle" font-size="8.7" font-weight="700" fill="#ffffff">2</text>
+  <text x="777" y="64.2" font-size="9.4" font-weight="600" fill="#0f172a">Rank-1 SNR gate</text>
+
+  <!-- Geometric vector projection canvas -->
+  <rect x="760" y="76" width="200" height="58" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.65"/>
+  <circle cx="802" cy="92" r="1.9" fill="#b91c1c" fill-opacity="0.52"/><circle cx="812" cy="84" r="1.9" fill="#b91c1c" fill-opacity="0.52"/><circle cx="824" cy="96" r="1.9" fill="#b91c1c" fill-opacity="0.52"/><circle cx="817" cy="126" r="1.9" fill="#b91c1c" fill-opacity="0.52"/><circle cx="831" cy="121" r="1.9" fill="#b91c1c" fill-opacity="0.52"/><circle cx="796" cy="124" r="1.9" fill="#b91c1c" fill-opacity="0.52"/><circle cx="842" cy="80" r="1.9" fill="#b91c1c" fill-opacity="0.52"/><circle cx="850" cy="114" r="1.9" fill="#b91c1c" fill-opacity="0.52"/><circle cx="838" cy="129" r="1.9" fill="#b91c1c" fill-opacity="0.52"/>
+  <!-- Principal axis v1 -->
+  <line x1="774" y1="110" x2="904" y2="92" stroke="#1b76d2" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+  <!-- Raw delta vector with orthogonal component xi_perp -->
+  <line x1="774" y1="110" x2="862" y2="80" stroke="#0f172a" stroke-width="1.3" stroke-dasharray="2.5,2"/>
+  <line x1="862" y1="80" x2="866" y2="97" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#arrRed)"/>
+  <!-- Right angle mark -->
+  <polyline points="861,97.5 860,92.5 865,91.8" fill="none" stroke="#b91c1c" stroke-width="0.75"/>
+  <text x="811" y="85" font-size="7.3" font-family="Georgia, serif" font-style="italic" fill="#0f172a">ΔW</text>
+  <text x="875" y="89" font-size="7.3" font-family="Georgia, serif" font-style="italic" fill="#b91c1c">ξ<tspan dy="2" font-size="5.8" font-style="normal">⊥</tspan></text>
+  <text x="908" y="94" font-size="8.0" font-family="Georgia, serif" font-style="italic" font-weight="700" fill="#1b76d2">v₁</text>
+  <text x="953" y="127" text-anchor="end" font-size="7.0" font-family="Georgia, serif" fill="#334155">g<tspan dy="1.5" font-size="5.5">ℓ</tspan><tspan dy="-1.5"> = ev · R²</tspan></text>
+
+  <!-- Crisp FP32 vs BF16 active-tensor bar comparison -->
+  <text x="762" y="149" font-size="7.2" fill="#1d4ed8" font-weight="600">FP32</text>
+  <rect x="790" y="141" width="128" height="10" rx="2" fill="#e2e8f0"/>
+  <rect x="790" y="141" width="126.5" height="10" rx="2" fill="#1b76d2" stroke="#000" stroke-width="0.5"/>
+  <text x="922" y="149" font-size="7.0" fill="#0f172a">249/252</text>
+
+  <text x="762" y="167" font-size="7.2" fill="#9a3412" font-weight="600">BF16</text>
+  <rect x="790" y="159" width="128" height="10" rx="2" fill="#e2e8f0"/>
+  <rect x="790" y="159" width="97.0" height="10" rx="2" fill="#dc8969" stroke="#000" stroke-width="0.5"/>
+  <text x="922" y="167" font-size="7.0" fill="#0f172a">191/252</text>
+
+  <!-- Arrow 2 -> 3 (clean routed orthogonal elbow between rows) -->
+  <path d="M 860,184 L 860,193 L 612,193 L 612,202" fill="none" stroke="#000000" stroke-width="1.35" marker-end="url(#arrBlk)"/>
+
+  <!-- === MODULE 3 (Bottom-Left): Length-Guarded Horizon T* === -->
+  <g filter="url(#cardShadow)">
+    <rect x="500" y="204" width="224" height="138" rx="7" fill="url(#coralCard)" stroke="#000000" stroke-width="0.95"/>
+  </g>
+  <circle cx="515" cy="219" r="8.2" fill="#dc8969" stroke="#000000" stroke-width="0.7"/>
+  <text x="515" y="222.5" text-anchor="middle" font-size="8.7" font-weight="700" fill="#ffffff">3</text>
+  <text x="529" y="222.2" font-size="9.4" font-weight="600" fill="#0f172a">Length-guarded horizon</text>
+
+  <!-- Mini inverted-U + truncation cap -->
+  <rect x="512" y="234" width="200" height="80" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.65"/>
+  <!-- Red unsafe tail shading -->
+  <rect x="646" y="234" width="66" height="80" fill="#b91c1c" fill-opacity="0.11"/>
+  <line x1="646" y1="234" x2="646" y2="314" stroke="#b91c1c" stroke-width="1.1" stroke-dasharray="3,2"/>
+  <!-- Truncation curve rising gently into tail -->
+  <path d="M 526,307 C 578,305 628,299 646,282 C 668,262 686,248 702,243" fill="none" stroke="#b91c1c" stroke-width="1.25" stroke-opacity="0.80"/>
+  <!-- Horizontal cap line -->
+  <line x1="518" y1="282" x2="706" y2="282" stroke="#b91c1c" stroke-width="0.8" stroke-dasharray="2,2"/>
+  <!-- Inverted-U accuracy curve -->
+  <path d="M 526,288 C 562,258 602,248 634,262 C 662,274 684,292 702,306" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+  <!-- Guarded star peak -->
+  <circle cx="610" cy="257.5" r="0.01" fill="none"/>
+  <line x1="610" y1="258" x2="610" y2="309" stroke="#0d9488" stroke-width="0.9" stroke-dasharray="2,2"/>
+  <polygon points="610.00,251.20 611.76,255.57 616.47,255.90 612.85,258.93 614.00,263.50 610.00,261.00 606.00,263.50 607.15,258.93 603.53,255.90 608.24,255.57" fill="#0d9488" stroke="#000000" stroke-width="0.7" stroke-linejoin="round"/>
+  <text x="610" y="247" text-anchor="middle" font-size="7.8" font-weight="700" fill="#0f766e">T*</text>
+  <text x="556" y="294" text-anchor="middle" font-size="6.4" font-weight="600" fill="#b91c1c" paint-order="stroke" stroke="#ffffff" stroke-width="2.5">Δtrunc ≤ δ</text>
+  <text x="679" y="302" text-anchor="middle" font-size="6.8" font-weight="600" fill="#b91c1c">unsafe</text>
+  <text x="556" y="253" font-size="6.6" fill="#0f172a">accuracy</text>
+  <text x="668" y="247" text-anchor="middle" font-size="6.5" font-weight="600" fill="#b91c1c" paint-order="stroke" stroke="#f8e8e8" stroke-width="2">trunc.</text>
+
+  <!-- Compact pill badges -->
+  <rect x="512" y="320" width="96" height="16" rx="8" fill="#0d9488" fill-opacity="0.14" stroke="#0d9488" stroke-width="0.6"/>
+  <text x="560" y="330.8" text-anchor="middle" font-size="7.3" font-weight="600" fill="#0f766e">+2.6 pp MBPP</text>
+  <rect x="614" y="320" width="98" height="16" rx="8" fill="#dc8969" fill-opacity="0.18" stroke="#dc8969" stroke-width="0.6"/>
+  <text x="663" y="330.8" text-anchor="middle" font-size="7.3" font-weight="600" fill="#9a3412">−42% compute</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="724" y1="273" x2="746" y2="273" stroke="#000000" stroke-width="1.35" marker-end="url(#arrBlk)"/>
+
+  <!-- === MODULE 4 (Bottom-Right): MoE S_16 Subspace (128x) === -->
+  <g filter="url(#cardShadow)">
+    <rect x="748" y="204" width="224" height="138" rx="7" fill="url(#indigoCard)" stroke="#000000" stroke-width="0.95"/>
+  </g>
+  <circle cx="763" cy="219" r="8.2" fill="#483e8c" stroke="#000000" stroke-width="0.7"/>
+  <text x="763" y="222.5" text-anchor="middle" font-size="8.7" font-weight="700" fill="#ffffff">4</text>
+  <text x="777" y="222.2" font-size="9.4" font-weight="600" fill="#0f172a">MoE S₁₆ subspace (128×)</text>
+
+  <!-- Perspective spectral funnel diagram -->
+  <rect x="760" y="234" width="200" height="80" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.65"/>
+  <polygon points="768,256.0 794,250.0 794,296.0 768,302.0" fill="#cbd5e1" fill-opacity="0.28" stroke="#0f172a" stroke-width="0.75"/><polygon points="774,253.5 800,247.5 800,293.5 774,299.5" fill="#cbd5e1" fill-opacity="0.44" stroke="#0f172a" stroke-width="0.75"/><polygon points="780,251.0 806,245.0 806,291.0 780,297.0" fill="#cbd5e1" fill-opacity="0.60" stroke="#0f172a" stroke-width="0.75"/><polygon points="786,248.5 812,242.5 812,288.5 786,294.5" fill="#e2e8f0" fill-opacity="0.76" stroke="#0f172a" stroke-width="0.75"/>
+  <!-- Luminous funnel beam from 2048-D stack to 16-D bar -->
+  <polygon points="814,244 880,263 880,281 814,296" fill="url(#beamGrad)" stroke="#483e8c" stroke-width="0.6"/>
+  <!-- Concentrated S_16 column -->
+  <rect x="880" y="259" width="16" height="26" rx="2" fill="#483e8c" stroke="#000000" stroke-width="0.8"/>
+  <text x="888" y="275" text-anchor="middle" font-size="6.8" font-weight="700" fill="#ffffff">S₁₆</text>
+
+  <!-- Positive-feedback loop arrow: S_16 <-> Router ΔW (wide crisp loop, zero label overlap) -->
+  <path d="M 896,265 C 942,244 946,299 896,280" fill="none" stroke="#483e8c" stroke-width="1.35" marker-end="url(#arrInd)"/>
+  <text x="915" y="271" text-anchor="middle" font-size="6.3" font-weight="600" fill="#483e8c">Router</text>
+  <text x="915" y="279" text-anchor="middle" font-size="6.1" fill="#483e8c">ΔW</text>
+
+  <text x="790" y="244" text-anchor="middle" font-size="6.5" fill="#334155">2048-D</text>
+  <text x="849" y="274" text-anchor="middle" font-size="6.7" fill="#ffffff" font-weight="600">16-D</text>
+  <text x="860" y="309" text-anchor="middle" font-size="6.6" font-weight="600" fill="#483e8c">12.9% → 31.5% align</text>
+
+  <!-- Compact pill badges -->
+  <rect x="760" y="320" width="96" height="16" rx="8" fill="#483e8c" fill-opacity="0.14" stroke="#483e8c" stroke-width="0.6"/>
+  <text x="808" y="330.8" text-anchor="middle" font-size="7.3" font-weight="600" fill="#483e8c">147× random S₄</text>
+  <rect x="862" y="320" width="98" height="16" rx="8" fill="#0d9488" fill-opacity="0.14" stroke="#0d9488" stroke-width="0.6"/>
+  <text x="911" y="330.8" text-anchor="middle" font-size="7.3" font-weight="600" fill="#0f766e">56.8B MoE scale</text>
+</svg>
