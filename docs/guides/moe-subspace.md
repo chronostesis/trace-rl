@@ -3,7 +3,7 @@
 Large sparse Mixture-of-Experts (MoE) layers have enormous parameter counts (`[E, O, H]`), yet RLVR weight updates align tightly with the top eigenvectors of the pre-trained expert Gram matrix.
 
 <p align="center">
-  <img src="../../assets/fig5_moe_subspace.png" alt="Qwen4-35B-A3B MoE Subspace Concentration" width="100%">
+  <img src="../assets/fig5_moe_subspace.png" alt="Qwen4-35B-A3B MoE Subspace Concentration" width="100%">
 </p>
 
 ## How It Works
@@ -25,7 +25,7 @@ Or extract the basis from the CLI:
 trace-rl moe-basis --ckpt path/to/moe_layer.safetensors --rank 16 --out basis_s16.pt
 ```
 
-See [`examples/05_moe_s16_128x_compression.py`](../../examples/05_moe_s16_128x_compression.py).
+See [`examples/05_moe_s16_128x_compression.py`](https://github.com/chronostesis/trace-rl/blob/main/examples/05_moe_s16_128x_compression.py).
 
 ## Verified `Qwen4-35B-A3B` Measurements (3-Layer Surgical Run)
 

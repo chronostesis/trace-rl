@@ -3,7 +3,7 @@
 Empirical RLVR phase transitions show a sharp boundary between stable and collapsing policies controlled by the KL penalty coefficient `beta`.
 
 <p align="center">
-  <img src="../../assets/fig4_trace_kl_ema.png" alt="KL cliff, TRACE extrapolation, and Prefix EMA" width="100%">
+  <img src="../assets/fig4_trace_kl_ema.png" alt="KL cliff, TRACE extrapolation, and Prefix EMA" width="100%">
 </p>
 
 ## Observed KL Phase Curve (`Qwen2.5-1.5B` Coding, 60 Steps)

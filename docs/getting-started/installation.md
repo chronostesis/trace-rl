@@ -45,4 +45,4 @@ To run the CPU-only theory verification scripts (no GPU required):
 python benchmarks/reproduce_icml2027/verify_all_theory_cpu.py
 ```
 
-See [benchmarks/reproduce_icml2027/README.md](../../benchmarks/reproduce_icml2027/README.md) for expected outputs and tolerances.
+See [benchmarks/reproduce_icml2027/README.md](https://github.com/chronostesis/trace-rl/blob/main/benchmarks/reproduce_icml2027/README.md) for expected outputs and tolerances.

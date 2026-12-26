@@ -12,7 +12,7 @@ from trace_rl.core.ema import streaming_prefix_ema, compute_ema_geometry
 ema_state = streaming_prefix_ema(["ckpt_10.pt", "ckpt_20.pt", "ckpt_30.pt"])
 ```
 
-Runnable script: [`examples/01_quickstart_ema_3lines.py`](../../examples/01_quickstart_ema_3lines.py).
+Runnable script: [`examples/01_quickstart_ema_3lines.py`](https://github.com/chronostesis/trace-rl/blob/main/examples/01_quickstart_ema_3lines.py).
 
 To analyze radial shrinkage and directional alignment (Theorem 6D), use:
 
@@ -35,7 +35,7 @@ For custom PyTorch training loops, attach `trace_rl.integrations.pytorch_loop.Tr
 
 For `veRL` pipelines, use `trace_rl.integrations.verl_hook.VerlCheckpointHook`.
 
-Runnable script: [`examples/02_trl_grpo_with_trace.py`](../../examples/02_trl_grpo_with_trace.py).
+Runnable script: [`examples/02_trl_grpo_with_trace.py`](https://github.com/chronostesis/trace-rl/blob/main/examples/02_trl_grpo_with_trace.py).
 
 ## 3. Audit BF16 Deadzone Filtering
 
@@ -48,7 +48,7 @@ report = audit_bf16_deadzone(base_state_dict, rl_state_dict)
 print(polar_zero_fraction(delta_tensor))
 ```
 
-Runnable script: [`examples/03_bf16_deadzone_audit.py`](../../examples/03_bf16_deadzone_audit.py).
+Runnable script: [`examples/03_bf16_deadzone_audit.py`](https://github.com/chronostesis/trace-rl/blob/main/examples/03_bf16_deadzone_audit.py).
 
 ## 4. SNR-Gated Extrapolation & Length-Guard Selection
 
@@ -63,7 +63,7 @@ rec = recommend_dev_size_and_cap()
 selector = LengthGuardSelector(max_trunc_increase=rec["max_trunc_increase"])
 ```
 
-Runnable script: [`examples/04_length_guarded_extrap.py`](../../examples/04_length_guarded_extrap.py).
+Runnable script: [`examples/04_length_guarded_extrap.py`](https://github.com/chronostesis/trace-rl/blob/main/examples/04_length_guarded_extrap.py).
 
 ## 5. MoE `S16` Subspace Compression (`128x`)
 
@@ -76,11 +76,11 @@ info = compute_moe_gram_basis(expert_weights, rank=16)   # info["S_basis"]: [H, 
 model, stats = wrap_moe_layers_s16(model, rank=16)
 ```
 
-Runnable script: [`examples/05_moe_s16_128x_compression.py`](../../examples/05_moe_s16_128x_compression.py).
+Runnable script: [`examples/05_moe_s16_128x_compression.py`](https://github.com/chronostesis/trace-rl/blob/main/examples/05_moe_s16_128x_compression.py).
 
 ## Interactive Notebook
 
-Prefer a notebook walkthrough? Open [`examples/colab_quickstart.ipynb`](../../examples/colab_quickstart.ipynb).
+Prefer a notebook walkthrough? Open [`examples/colab_quickstart.ipynb`](https://github.com/chronostesis/trace-rl/blob/main/examples/colab_quickstart.ipynb).
 
 ## Paired Statistical Evaluation
 

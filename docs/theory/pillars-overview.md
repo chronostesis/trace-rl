@@ -1,6 +1,6 @@
 # Theory Overview: Spectral Capacity & Pillars 5–7
 
-Every core feature in `trace-rl` is backed by closed-form theory verified numerically on CPU (see [`benchmarks/reproduce_icml2027/verify_all_theory_cpu.py`](../../benchmarks/reproduce_icml2027/verify_all_theory_cpu.py)).
+Every core feature in `trace-rl` is backed by closed-form theory verified numerically on CPU (see [`benchmarks/reproduce_icml2027/verify_all_theory_cpu.py`](https://github.com/chronostesis/trace-rl/blob/main/benchmarks/reproduce_icml2027/verify_all_theory_cpu.py)).
 
 ---
 
@@ -15,7 +15,7 @@ From `direction_bound_spectral_2026-12-23.json` (`196` tensors, `d = 1,310,195,7
 - Sample complexity (exact normalized `Q_u`, `fs = 1.0`): reaching `|cos| = 0.01` requires **`3,340,601`** samples; reaching `|cos| = 0.1` requires **`345,939,920`** samples. With `fs = ols`, `|cos| = 0.01` requires **`173,728,036`** samples.
 
 <p align="center">
-  <img src="../../assets/fig2_capacity.png" alt="Spectral Capacity and Direction Bounds" width="100%">
+  <img src="../assets/fig2_capacity.png" alt="Spectral Capacity and Direction Bounds" width="100%">
 </p>
 
 *(Audit note: legacy unnormalized scripts missed one factor of `1/||u||^2 = 1/10.1103`, which overestimated `A_u` by `10.11&times;`. `trace-rl` uses the exact normalized invariant.)*

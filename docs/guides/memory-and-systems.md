@@ -5,7 +5,7 @@ Engineering choices—precision, accumulation strategy, and checkpoint I/O—oft
 ## 1. Always Track FP32 Snapshots (Avoid BF16-Only Fits)
 
 <p align="center">
-  <img src="../../assets/fig3_bf16_filter.png" alt="BF16 Polar-Zero Filter" width="100%">
+  <img src="../assets/fig3_bf16_filter.png" alt="BF16 Polar-Zero Filter" width="100%">
 </p>
 
 On `Qwen3-8B` (`252` tensors, `6,945,767,424` parameters; `qwen3_8b_bf16_audit_2026-12-23.json`):
