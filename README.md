@@ -15,7 +15,13 @@
 
 <br>
 
-<img src="assets/fig1_overview.png" alt="TRACE-RL overview: FP32 trajectory tracking, BF16 deadzone auditing, length-guarded extrapolation, prefix EMA, and S16 MoE subspace adapters" width="100%">
+<p align="center">
+  <img src="assets/trace_savings_demo.gif" alt="Animated RLVR compute-savings race: TRACE saves 42.4% rollout compute and PrefixEMA saves 50.0% steps while matching or beating full training" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/fig1_overview.png" alt="TRACE-RL overview: FP32 trajectory tracking, BF16 deadzone auditing, length-guarded extrapolation, prefix EMA, and S16 MoE subspace adapters" width="100%">
+</p>
 
 <p><em>End-to-end diagnostic and acceleration toolkit for RLVR post-training — cut wasted RL steps, rescue training collapses without re-running rollouts, eliminate BF16 polar-zero corruption, and compress MoE expert updates by 128&times; in rank-16 Gram subspaces.</em></p>
 

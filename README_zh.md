@@ -15,7 +15,13 @@
 
 <br>
 
-<img src="assets/fig1_overview.png" alt="TRACE-RL 总览：FP32 轨迹追踪、BF16 死区审计、长度保护外推、前缀 EMA 与 S16 MoE 子空间适配器" width="100%">
+<p align="center">
+  <img src="assets/trace_savings_demo.gif" alt="RLVR 省算力实时竞速动效：TRACE 节省 42.4% rollout 算力、PrefixEMA 节省 50.0% 步数，同时持平或领先完整训练" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/fig1_overview.png" alt="TRACE-RL 总览：FP32 轨迹追踪、BF16 死区审计、长度保护外推、前缀 EMA 与 S16 MoE 子空间适配器" width="100%">
+</p>
 
 <p><em>面向可验证奖励强化学习（RLVR）后训练的端到端诊断与加速工具包——削减无效训练步数、无需重跑采样即可挽救晚期崩溃、消除 BF16 极性零化失真，并将 MoE 专家参数更新在秩-16 Gram 子空间中压缩 128&times;。</em></p>
 
