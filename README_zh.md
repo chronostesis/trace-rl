@@ -198,7 +198,7 @@ flowchart TD
 
 | | |
 | :---: | :---: |
-| <img src="assets/fig2_capacity.png" alt="谱容量与方向相关性界" width="100%"><br><sub><b>图 2.</b> 归一化谱不变量与有效维度 `d_eff(Q)`（占总维度 21.67%），解释了为何原始 RL 梯度要达到 `|cos|=0.01` 需要约 334 万样本。</sub> | <img src="assets/fig3_bf16_filter.png" alt="BF16 极性零化滤波器" width="100%"><br><sub><b>图 3.</b> BF16 极性零化滤波定律（支柱 5）：`Qwen3-8B` 上 89.04% 坐标归零、99.88% 小权重能量被过滤（0.25 ULP 以下占比为 0%）。</sub> |
+| <img src="assets/fig2_capacity.png" alt="谱容量与方向相关性界" width="100%"><br><sub><b>图 2.</b> 归一化谱不变量与有效维度 `d_eff(Q)`（占总维度 21.67%），解释了为何原始 RL 梯度要达到 <code>&#124;cos&#124;=0.01</code> 需要约 334 万样本。</sub> | <img src="assets/fig3_bf16_filter.png" alt="BF16 极性零化滤波器" width="100%"><br><sub><b>图 3.</b> BF16 极性零化滤波定律（支柱 5）：`Qwen3-8B` 上 89.04% 坐标归零、99.88% 小权重能量被过滤（0.25 ULP 以下占比为 0%）。</sub> |
 | <img src="assets/fig4_trace_kl_ema.png" alt="TRACE、KL 悬崖与前缀 EMA" width="100%"><br><sub><b>图 4.</b> KL 相变悬崖、门控秩-1 SNR 外推，以及前缀 EMA 的方差削减与线性/凹漂移交叉点（支柱 6）。</sub> | <img src="assets/fig5_moe_subspace.png" alt="MoE 子空间集中效应与 127 倍因果双分离" width="100%"><br><sub><b>图 5.</b> 刷新后的纯 Arial `Qwen4-35B-A3B` MoE 图：复现的 `S4` 集中度、路由器对齐度，以及完整 `127.0&times;` 因果双分离（`S16` vs `orth` vs `full`）。</sub> |
 
 ---

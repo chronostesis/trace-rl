@@ -198,7 +198,7 @@ Deep dive: [When to Use What Guide](docs/guides/when-to-use-what.md).
 
 | | |
 | :---: | :---: |
-| <img src="assets/fig2_capacity.png" alt="Spectral Capacity & Direction Bounds" width="100%"><br><sub><b>Fig 2.</b> Normalized spectral invariants &amp; `d_eff(Q)` (21.67% of `d`), showing why raw RL gradients require ~3.34M samples for `|cos|=0.01`.</sub> | <img src="assets/fig3_bf16_filter.png" alt="BF16 Polar-Zero Filter" width="100%"><br><sub><b>Fig 3.</b> BF16 polar-zero filter law (Pillar 5): 89.04% zeroed coordinates and 99.88% energy removed on `Qwen3-8B` (0% below 0.25 ULP).</sub> |
+| <img src="assets/fig2_capacity.png" alt="Spectral Capacity & Direction Bounds" width="100%"><br><sub><b>Fig 2.</b> Normalized spectral invariants &amp; `d_eff(Q)` (21.67% of `d`), showing why raw RL gradients require ~3.34M samples for <code>&#124;cos&#124;=0.01</code>.</sub> | <img src="assets/fig3_bf16_filter.png" alt="BF16 Polar-Zero Filter" width="100%"><br><sub><b>Fig 3.</b> BF16 polar-zero filter law (Pillar 5): 89.04% zeroed coordinates and 99.88% energy removed on `Qwen3-8B` (0% below 0.25 ULP).</sub> |
 | <img src="assets/fig4_trace_kl_ema.png" alt="TRACE, KL Cliff, and Prefix EMA" width="100%"><br><sub><b>Fig 4.</b> KL phase cliff, gated rank-1 SNR extrapolation, and Prefix EMA variance reduction &amp; linear-vs-concave crossover (Pillar 6).</sub> | <img src="assets/fig5_moe_subspace.png" alt="MoE Subspace Concentration and 127x Causal Double Dissociation" width="100%"><br><sub><b>Fig 5.</b> Refreshed pure-Arial `Qwen4-35B-A3B` MoE figure: replicated `S4` concentration, router co-alignment, and the complete `127.0&times;` causal double dissociation (`S16` vs `orth` vs `full`).</sub> |
 
 ---
