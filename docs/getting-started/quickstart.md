@@ -1,6 +1,6 @@
 # Quickstart
 
-This walkthrough covers all five core workflows of `trace-rl` v0.1.0 in Python. Complete runnable scripts live in `examples/`.
+This walkthrough covers all five core workflows of `trace-rl` v0.2.0 in Python. Complete runnable scripts live in `examples/`.
 
 ## 1. Streaming `PrefixEMA` (3 Lines, `O(1)` Delta Memory)
 
@@ -16,9 +16,22 @@ Runnable script: [`examples/01_quickstart_ema_3lines.py`](https://github.com/chr
 
 To analyze radial shrinkage and directional alignment (Theorem 6D), use:
 
-- `compute_ema_geometry`
+- `compute_ema_geometry` (reports `regime` and `recommended_operator`)
 - `apply_radial_shrinkage`
 - `apply_norm_matched_ema`
+
+For automatic regime-aware selection (linear → `PrefixEMA`, concave → `NormMatchedEMA`):
+
+```python
+from trace_rl import horizon_aware_prefix_ema
+
+selected_state, geometry = horizon_aware_prefix_ema(
+    base_dict=base_state,
+    stop_dict=stop30_state,
+    ckpt_paths=["ckpt_10.pt", "ckpt_20.pt", "ckpt_30.pt"],
+)
+print(geometry["regime"], geometry["selected_operator"])  # e.g. concave norm_matched_ema
+```
 
 ## 2. Track FP32 Snapshots in TRL / Hugging Face `Trainer`
 

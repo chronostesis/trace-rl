@@ -2,8 +2,8 @@ cff-version: 1.2.0
 title: "trace-rl: Cut Agentic RL / RLVR Rollout Compute with Prefix EMA, TRACE Extrapolation, BF16 Audits, and S16 MoE Subspace Adapters"
 message: "If you use this software in your research, please cite it using the metadata below."
 type: software
-version: "0.1.0"
-date-released: "2026-12-26"
+version: "0.2.0"
+date-released: "2026-12-27"
 license: "Apache-2.0"
 authors:
   - name: "Chronostesis"

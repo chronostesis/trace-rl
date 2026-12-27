@@ -27,6 +27,8 @@ In the `cycle6_ema60_dissect_s1` geometry report (`196` tensors, `ema_steps = [3
 - Measured norms: `||d30|| = 1.0351`, `||d45|| = 1.5774`, `||d60|| = 1.8734`, `||dema60|| = 1.4462` (`alpha_ema60 = 0.7720`)
 - Measured cosines: `cos(d60, dema60) = 0.8041`, `cos(d45, dema60) = 0.9198`, `cos(d30, d60) = 0.5648`
 
+`horizon_aware_prefix_ema` reuses the same streaming traversal: it averages the snapshots once, computes the FP64 geometry once, and returns either the plain EMA (linear regime) or a norm-matched rescaling (concave regime). Across 3 seeds at `T=120` (`alpha = 0.750 &plusmn; 0.014 > 0.728`), `NormMatchedEMA` beats raw `ema120` on HE r0 **`+3.25 pp`** (`17/1`, *p* = `0.000145`) and rescues `full120` MBPP **`+5.32 pp`** (`69/28`, *p* = `3.80e-5`) with zero OOD tax (`HE r0 +0.00 pp`, *p* = `1`; `HE r2 +0.20 pp`, *p* = `1`).
+
 ## 3. Avoid the NVMe Sweep Overhead Trap
 
 Our `Qwen3-8B` experiment (`cycle6_aggregate_2026-12-26.json`) illustrates an important systems lesson:
@@ -57,4 +59,4 @@ In the 3-layer surgical BF16+FP32 master run (`L0, L19, L39`, `1,612,185,600` tr
 | `cuda:1` | `41.60` | `45.51` | `44.60` |
 | `cuda:2` | `12.47` | `16.34` | `15.47` |
 
-Compressing the `H = 2048` input dimension via `S16NativeExperts` (`rank = 16`) targets a **128&times;** reduction in adapter/input-dim update size.
+Compressing the `H = 2048` input dimension via `S16NativeExperts` (`rank = 16`) targets a **128&times;** nominal reduction in adapter/input-dim update size; the measured 3-layer FP32 compression is **`127.0&times;`** (`6,442,450,944 B -> 50,724,864 B`). The 40/40-layer `S16`-native run (`167.8M` params, `127.0&times;` compression) completed 6/6 RLVR rounds; its final held-out evaluation is queued.

@@ -1,4 +1,4 @@
-# MoE Subspace Compression (`S16`, `128x`)
+# MoE Subspace Compression (`S16`, `127.0x` measured / `128x` nominal)
 
 Large sparse Mixture-of-Experts (MoE) layers have enormous parameter counts (`[E, O, H]`), yet RLVR weight updates align tightly with the top eigenvectors of the pre-trained expert Gram matrix.
 
@@ -10,7 +10,7 @@ Large sparse Mixture-of-Experts (MoE) layers have enormous parameter counts (`[E
 
 Given a 3D expert weight tensor $W \in \mathbb{R}^{E \times O \times H}$ (for `Qwen4-35B-A3B`, $E=256$, $O=1024$, $H=2048$), `compute_moe_gram_basis` extracts the top-$r$ orthonormal eigenvectors $U_r \in \mathbb{R}^{H \times r}$ of the static Gram matrix across experts.
 
-With $r = 16$ (`S16`), the input dimension drops from $H = 2048$ to $16$ — a **128&times;** compression factor ($2048 / 16 = 128$).
+With $r = 16$ (`S16`), the input dimension drops from $H = 2048$ to $16$ — a **128&times;** nominal compression factor ($2048 / 16 = 128$). Measuring actual FP32 parameter bytes across the 3 surgical layers gives `6,442,450,944 B -> 50,724,864 B`, i.e. **`127.0&times;`** (`127.0078`).
 
 ```python
 from trace_rl.core.moe_s16 import compute_moe_gram_basis, S16NativeExperts, wrap_moe_layers_s16
@@ -54,7 +54,23 @@ From `verify_pillar7_2026-12-25.json` (`PILLAR7_VERIFIED`):
 | `L19_mid_aniso` | `8.0` | `0.01562` | `0.11268` | `0.50394` | `0.78125` (`50.0&times;`) | `0.79008` | `true` |
 | `L39_high_aniso` | `20.0` | `0.01562` | `0.24096` | `0.86393` | `0.93360` (`59.8&times;`) | `0.92021` | `true` |
 
-## Pending Items (Explicitly Not Yet Claimed)
+## Complete `127.0x` Causal Double Dissociation (`Qwen4-35B-A3B`, `56.8B`)
 
-- Full **40-layer** `S16`-native RL run on `Qwen4-35B-A3B` is **pending**.
-- Controlled **orthogonal-complement ablation** (comparing `S16` vs random-16 vs orthogonal-complement updates) is **pending**.
+From `cycle5_qwen4_s16_complete_2026-12-25/summary.json` (held-out `MBPP-val n = 43`, `HumanEval-64 n = 64`).
+
+- **Compression:** 3-layer FP32 `6,442,450,944 B -> 50,724,864 B` = **`127.0x`** (nominal rank-16 `2048 / 16 = 128x`).
+- **Static `S4` replication across 3 RL rounds:** R1 `L0 = 0.71%`, `L19 = 16.57%`, `L39 = 32.24%` (`S16 = 34.58%`); R2 `0.82% / 15.36% / 30.16%` (`S16 = 32.82%`); R3 `0.81% / 15.31% / 30.94%` (`S16 = 33.68%`, `orth = 66.32%`).
+
+| `alpha` | `full` (`MBPP t0 -> final`, HE) | `S16` (`0.78%` dims) | `orth` (`99.2%` dims) |
+| :---: | :--- | :--- | :--- |
+| `1` | `79.1 -> 86.0`, HE `98.4` | `83.7 -> 86.0`, HE `98.4` | `79.1 -> 86.0`, HE `98.4` |
+| `10` | `81.4 -> 90.7`, HE `93.8` | `81.4 -> 86.0`, HE `93.8` | `79.1 -> 83.7`, HE `93.8` |
+| `50` | `41.9 -> 41.9`, HE `3.1` | `72.1 -> 76.7`, HE `43.8` | `76.7 -> 86.0`, HE `79.7` |
+| `200` | `0.0 -> 0.0`, HE `0.0` | `0.0 -> 0.0`, HE `0.0` | `14.0 -> 14.0`, HE `0.0` |
+
+**`alpha = 50` causal double dissociation:**
+- `S16` (`rel_delta` L39 `0.00119`) HE `43.8%` (trunc `56.2%`) vs `orth` (99.2% dims; `rel_delta` L39 `0.00167`, ~40% larger norm) HE `79.7%` (trunc `10.9%`): **`-35.9 pp`** (`1` vs `24`, *p* = `1.55e-6`).
+- `S16` vs `full` (`rel_delta` L39 `0.00205`; HE `3.1%`, trunc `93.8%`): HE **`+40.6 pp`** (`26` vs `0`, *p* = `2.98e-8`); MBPP t0 `+30.2 pp` (`14` vs `1`, *p* = `0.000977`), final `+34.9 pp` (`15` vs `0`, *p* = `6.10e-5`).
+- `full` vs `orth`: HE **`-76.6 pp`** (`0` vs `49`, *p* = `3.55e-15`); MBPP final `-44.2 pp` (`0` vs `19`, *p* = `3.82e-6`).
+
+**40/40-layer `S16`-native status:** the `S16`-native run (`167.8M` params, `127.0x` compression) completed 6/6 RLVR rounds; its final held-out evaluation is queued (not yet claimed).

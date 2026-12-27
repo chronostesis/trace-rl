@@ -5,6 +5,7 @@ from trace_rl.core.ema import (
     apply_norm_matched_ema,
     apply_radial_shrinkage,
     compute_ema_geometry,
+    horizon_aware_prefix_ema,
     streaming_prefix_ema,
 )
 from trace_rl.core.fp32_tracker import (
@@ -35,6 +36,7 @@ __all__ = [
     "audit_bf16_deadzone",
     "compute_ema_geometry",
     "compute_moe_gram_basis",
+    "horizon_aware_prefix_ema",
     "is_target_2d_tensor",
     "load_state_dict_any",
     "polar_zero_fraction",

@@ -73,6 +73,9 @@ def _theorem_6d_diagnostics(k_steps: int, alpha_ema: float) -> dict[str, Any]:
         "variance_cut_pct": variance_cut_pct,
         "concavity_crossover_alpha": concavity_crossover_alpha,
         "regime": regime,
+        "recommended_operator": (
+            "norm_matched_ema" if regime == "concave" else "prefix_ema"
+        ),
     }
 
 
@@ -88,7 +91,8 @@ def compute_ema_geometry(
     Returns ``norm_stop``, ``norm_ema``, ``alpha_ema``, ``cos_stop_ema``,
     ``n_tensors``, and (when ``k_steps`` is given) Theorem 6D diagnostics:
     ``linear_alpha_ref``, ``variance_factor``, ``variance_cut_pct``,
-    ``concavity_crossover_alpha``, and ``regime`` (``"linear"`` or ``"concave"``).
+    ``concavity_crossover_alpha``, ``regime`` (``"linear"`` or ``"concave"``),
+    and ``recommended_operator`` (``"prefix_ema"`` or ``"norm_matched_ema"``).
     """
     keys = sorted(ema_dict.keys())
     if not keys:
@@ -173,3 +177,52 @@ def apply_norm_matched_ema(
         alpha=1.0 / alpha_ema,
         out_dtype=out_dtype,
     )
+
+
+@torch.no_grad()
+def horizon_aware_prefix_ema(
+    base_dict: str | Path | Mapping[str, torch.Tensor],
+    stop_dict: str | Path | Mapping[str, torch.Tensor],
+    ckpt_paths: Sequence[str | Path],
+    k_steps: int | None = None,
+    keys: list[str] | None = None,
+    out_dtype: torch.dtype = torch.bfloat16,
+) -> tuple[dict[str, torch.Tensor], dict[str, Any]]:
+    """Select the Theorem 6D regime-optimal EMA operator for the observed horizon.
+
+    Computes the streaming prefix EMA over ``ckpt_paths`` and measures its
+    global Frobenius geometry against ``stop_dict`` using Theorem 6D
+    diagnostics. The operator is then chosen by regime:
+
+    * ``"linear"`` regime (``alpha_ema <= sqrt((K+1)(2K+1)/(6K^2))``): returns
+      the plain prefix EMA and sets
+      ``geometry_info["selected_operator"] = "prefix_ema"``.
+    * ``"concave"`` regime (``alpha_ema > sqrt((K+1)(2K+1)/(6K^2))``): returns
+      the norm-matched EMA via :func:`apply_norm_matched_ema` and sets
+      ``geometry_info["selected_operator"] = "norm_matched_ema"``.
+
+    Returns
+    -------
+    (selected_dict, geometry_info):
+        The selected checkpoint state dict and the :func:`compute_ema_geometry`
+        diagnostics (including Theorem 6D keys and ``selected_operator``).
+    """
+    ema_dict = streaming_prefix_ema(ckpt_paths, keys=keys, out_dtype=out_dtype)
+    geometry_info = compute_ema_geometry(
+        base_dict,
+        stop_dict,
+        ema_dict,
+        k_steps=k_steps or len(ckpt_paths),
+    )
+    if geometry_info["regime"] == "concave":
+        selected_dict = apply_norm_matched_ema(
+            base_dict,
+            stop_dict,
+            ema_dict,
+            out_dtype=out_dtype,
+        )
+        geometry_info["selected_operator"] = "norm_matched_ema"
+    else:
+        selected_dict = ema_dict
+        geometry_info["selected_operator"] = "prefix_ema"
+    return selected_dict, geometry_info

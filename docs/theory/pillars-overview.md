@@ -76,10 +76,12 @@ From `verify_pillar6_2026-12-25.json`:
 | **`K = 6`** | `0.421296` | **`57.87%`** | `0.583333` (`7/12`) | `0.649073` | `1.238095` | **`0.820741`** |
 | **`K = 100`** | `0.338350` | **`66.17%`** | `0.505000` | `0.581679` | `1.326733` | **`0.933520`** |
 
-- **Empirical linear-drift geometry check** (2-seed EMA mechanism study, `cycle6_aggregate_2026-12-26.json`):
-  - Measured 3-point `alpha_ema`: **`0.6701 &plusmn; 0.0030`** (vs theoretical `2/3 = 0.6667`, relative deviation **`0.52%`**).
-  - Measured 6-point `alpha_ema6`: **`0.5863 &plusmn; 0.0010`** (vs theoretical `7/12 = 0.5833`, relative deviation **`0.52%`**).
+- **Empirical linear-drift geometry check** (3-seed EMA mechanism study, `cycle6_aggregate_2026-12-26.json`):
+  - Measured 3-point `alpha_ema`: **`0.668 &plusmn; 0.005`** (vs theoretical `2/3 = 0.6667`, deviation `+0.000885`).
+  - Measured 6-point `alpha_ema6`: **`0.584 &plusmn; 0.003`** (vs theoretical `7/12 = 0.5833`, deviation `+0.001080`).
+  - Measured `T_ema = 20.0265 &plusmn; 0.1489`, `cos(d30, dema3) = 0.7065 &plusmn; 0.0041`.
 - **Important crossover:** For `K >= 2`, linear-drift variance ratio `2(2K+1)/(3(K+1))` lies strictly in `(1, 4/3)`. EMA *strictly beats* optimal radial shrinkage once orthogonal noise risk ratio `lambda_perp` is low enough (verified with **0 mismatches** across **3,000 grid points**) or once trajectory concavity crosses `tau*`.
+- **Unified Horizon Law (3 seeds at `T = 30 / 60 / 120`, `n = 771` MBPP / `n = 492` HE):** `_theorem_6d_diagnostics` now emits `recommended_operator` (`"prefix_ema"` for linear, `"norm_matched_ema"` for concave). Measured regimes: `T=30` `alpha = 0.668 &plusmn; 0.005` (linear → `PrefixEMA`); `T=60` `alpha = 0.765 &plusmn; 0.013 > 0.728` and `T=120` `alpha = 0.750 &plusmn; 0.014 > 0.728` (concave → at `T=120`, `NormMatchedEMA` beats raw `ema120` HE r0 **`+3.25 pp`** (`17/1`, *p* = `0.000145`) and rescues `full120` MBPP **`+5.32 pp`** (`69/28`, *p* = `3.80e-5`) with zero OOD tax).
 
 ---
 
@@ -92,4 +94,4 @@ From `verify_pillar7_2026-12-25.json`, anisotropy alone reproduces the layerwise
 - `L39_high_aniso` (`spike_ratio = 20.0`): Round-3 expert `S4 = 0.93360` (`59.8&times;` random), router `S4 = 0.92021`.
 - In all three regimes, the router `S4` alignment surpassed the static baseline (`router_surpassed_static = true`).
 
-See [MoE Subspace (`S16`) Guide](../guides/moe-subspace.md) for the exact `Qwen4-35B-A3B` measurements and pending 40-layer / orthogonal-complement ablations.
+The complete `Qwen4-35B-A3B` (`56.8B`) `127.0x` causal double dissociation is reported in the [MoE Subspace (`S16`) Guide](../guides/moe-subspace.md): at `alpha = 50`, `S16` (`0.78%` dims) scores HE `43.8%` vs `orth` (`99.2%` dims) `79.7%` (`p = 1.55e-6`) and vs `full` `3.1%` (`+40.6 pp`, `p = 2.98e-8`). The 40/40-layer `S16`-native run (`167.8M` params, `127.0x` compression) completed 6/6 RLVR rounds; its final held-out evaluation is queued.
