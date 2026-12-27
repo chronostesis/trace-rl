@@ -29,7 +29,7 @@
 - **Deciding on a recipe?** Read [When to Use What](guides/when-to-use-what.md), [KL Calibration](guides/kl-calibration.md), and [Memory & Systems](guides/memory-and-systems.md).
 - **Working with MoE?** See [MoE Subspace (`S16`)](guides/moe-subspace.md).
 - **Looking for proofs & verified numbers?** Jump to [Theory Overview (Pillars 5–7)](theory/pillars-overview.md) and [Results & Honest Limitations](benchmarks/results-and-limitations.md).
-- **Project links:** [GitHub README](https://github.com/chronostesis/trace-rl/blob/main/README.md) &middot; [中文 README](https://github.com/chronostesis/trace-rl/blob/main/README_zh.md) &middot; [Examples](https://github.com/chronostesis/trace-rl/blob/main/examples/01_quickstart_ema_3lines.py) &middot; [CPU Theory Verification](https://github.com/chronostesis/trace-rl/blob/main/benchmarks/reproduce_icml2027/README.md) &middot; [License](https://github.com/chronostesis/trace-rl/blob/main/LICENSE).
+- **Project links:** [GitHub README](https://github.com/chronostesis/trace-rl/blob/main/README.md) &middot; [中文 README](https://github.com/chronostesis/trace-rl/blob/main/README_zh.md) &middot; [Examples](https://github.com/chronostesis/trace-rl/blob/main/examples/01_quickstart_ema_3lines.py) &middot; [CPU Theory Verification](https://github.com/chronostesis/trace-rl/blob/main/benchmarks/reproduce/README.md) &middot; [License](https://github.com/chronostesis/trace-rl/blob/main/LICENSE).
 
 ## Core Empirical Snapshot (Verified)
 

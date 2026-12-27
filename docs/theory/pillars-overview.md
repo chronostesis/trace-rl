@@ -1,6 +1,6 @@
 # Theory Overview: Spectral Capacity & Pillars 5–7
 
-Every core feature in `trace-rl` is backed by closed-form theory verified numerically on CPU (see [`benchmarks/reproduce_icml2027/verify_all_theory_cpu.py`](https://github.com/chronostesis/trace-rl/blob/main/benchmarks/reproduce_icml2027/verify_all_theory_cpu.py)).
+Every core feature in `trace-rl` is backed by closed-form theory verified numerically on CPU (see [`benchmarks/reproduce/verify_all_theory_cpu.py`](https://github.com/chronostesis/trace-rl/blob/main/benchmarks/reproduce/verify_all_theory_cpu.py)).
 
 ---
 

@@ -42,7 +42,7 @@ It reports Python version, PyTorch version, CUDA / BF16 availability, and whethe
 To run the CPU-only theory verification scripts (no GPU required):
 
 ```bash
-python benchmarks/reproduce_icml2027/verify_all_theory_cpu.py
+python benchmarks/reproduce/verify_all_theory_cpu.py
 ```
 
-See [benchmarks/reproduce_icml2027/README.md](https://github.com/chronostesis/trace-rl/blob/main/benchmarks/reproduce_icml2027/README.md) for expected outputs and tolerances.
+See [benchmarks/reproduce/README.md](https://github.com/chronostesis/trace-rl/blob/main/benchmarks/reproduce/README.md) for expected outputs and tolerances.

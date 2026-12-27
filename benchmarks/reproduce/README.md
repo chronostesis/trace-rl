@@ -1,4 +1,4 @@
-# ICML 2027 Reproduction Pack (`trace-rl`)
+# Theory Verification & Reproduction Pack (`trace-rl`)
 
 This directory provides self-contained, CPU-only verification scripts for the
 theoretical results behind **TRACE** (`trace-rl`). No GPUs, external weights, or
@@ -8,7 +8,7 @@ private artifacts are required.
 
 ```bash
 pip install numpy torch
-python benchmarks/reproduce_icml2027/verify_all_theory_cpu.py
+python benchmarks/reproduce/verify_all_theory_cpu.py
 ```
 
 Expected exit code: `0`, ending with `ALL_THEORY_CHECKS_PASSED`.

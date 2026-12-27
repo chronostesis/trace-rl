@@ -239,8 +239,8 @@ flowchart TD
 [`colab_quickstart.ipynb`](examples/colab_quickstart.ipynb)
 
 **在 CPU 上复现论文理论验证：**
-[`benchmarks/reproduce_icml2027/README.md`](benchmarks/reproduce_icml2027/README.md) &middot;
-[`verify_all_theory_cpu.py`](benchmarks/reproduce_icml2027/verify_all_theory_cpu.py)
+[`benchmarks/reproduce/README.md`](benchmarks/reproduce/README.md) &middot;
+[`verify_all_theory_cpu.py`](benchmarks/reproduce/verify_all_theory_cpu.py)
 
 ---
 

@@ -415,7 +415,7 @@ def main() -> None:
     p7 = verify_pillar7_moe(rng)
 
     elapsed = time.perf_counter() - t0
-    print("=== ICML 2027 TRACE Theory Verification (Pure CPU) ===")
+    print("=== TRACE-RL Theory Verification (Pure CPU) ===")
     print(
         f"[Pillar 1] KL ev1={p1['analytic_kl_ev1']:.6f} (8/pi^2), "
         f"MC RW ev1={p1['mc_rw_ev1']:.4f}, MC RW OLS R^2={p1['mc_rw_ols_r2']:.4f}, "
