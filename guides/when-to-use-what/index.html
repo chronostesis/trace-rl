@@ -1,0 +1,1350 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Cut 42%-50% Agentic RL & RLVR rollout compute while matching or beating full training — FP32 PrefixEMA, TRACE SNR gate, BF16 deadzone audit, and 128x S16 MoE subspace adapters.">
+      
+      
+      
+        <link rel="canonical" href="https://chronostesis.github.io/trace-rl/guides/when-to-use-what/">
+      
+      
+        <link rel="prev" href="../../getting-started/cli/">
+      
+      
+        <link rel="next" href="../kl-calibration/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>When to Use What - TRACE-RL</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#when-to-use-what" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="TRACE-RL" class="md-header__button md-logo" aria-label="TRACE-RL" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            TRACE-RL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              When to Use What
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/chronostesis/trace-rl" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    chronostesis/trace-rl
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../theory/pillars-overview/" class="md-tabs__link">
+          
+  
+  
+  Theory
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../benchmarks/results-and-limitations/" class="md-tabs__link">
+          
+  
+  
+  Benchmarks
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="TRACE-RL" class="md-nav__button md-logo" aria-label="TRACE-RL" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    TRACE-RL
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/chronostesis/trace-rl" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    chronostesis/trace-rl
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When to Use What
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When to Use What
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#decision-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision Tree
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#detailed-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detailed Comparison
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Detailed Comparison">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-horizon_aware_prefix_ema-streaming_prefix_ema-zero-risk-default-for-unstable-tails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. horizon_aware_prefix_ema / streaming_prefix_ema — Zero-Risk Default for Unstable Tails
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-rank1snrextrapolator-lengthguardselector-trace-step-reduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Rank1SNRExtrapolator + LengthGuardSelector (TRACE) — Step Reduction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-s16nativeexperts-sparse-moe-compression-1270x-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. S16NativeExperts — Sparse MoE Compression (127.0x measured)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-when-to-stop-instead-of-extrapolating" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. When to STOP Instead of Extrapolating
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-dev_m-and-dcap-length-guard-bootstrap-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing dev_m and dcap (Length-Guard Bootstrap Matrix)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kl-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    KL Calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../memory-and-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory & Systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../moe-subspace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MoE Subspace (S16)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Theory
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/pillars-overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pillars 5-7 Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Benchmarks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/results-and-limitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results & Honest Limitations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#decision-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision Tree
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#detailed-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detailed Comparison
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Detailed Comparison">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-horizon_aware_prefix_ema-streaming_prefix_ema-zero-risk-default-for-unstable-tails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. horizon_aware_prefix_ema / streaming_prefix_ema — Zero-Risk Default for Unstable Tails
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-rank1snrextrapolator-lengthguardselector-trace-step-reduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Rank1SNRExtrapolator + LengthGuardSelector (TRACE) — Step Reduction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-s16nativeexperts-sparse-moe-compression-1270x-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. S16NativeExperts — Sparse MoE Compression (127.0x measured)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-when-to-stop-instead-of-extrapolating" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. When to STOP Instead of Extrapolating
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-dev_m-and-dcap-length-guard-bootstrap-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing dev_m and dcap (Length-Guard Bootstrap Matrix)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="when-to-use-what">When to Use What<a class="headerlink" href="#when-to-use-what" title="Permanent link">&para;</a></h1>
+<p>Not every RLVR run benefits from the same intervention. Use this decision guide—grounded directly in our multi-seed ablations and negative results—to pick the right tool before spending GPU hours.</p>
+<h2 id="decision-tree">Decision Tree<a class="headerlink" href="#decision-tree" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    A["RLVR / GRPO Run"] --&gt; B{"KL coef beta &gt;= 0.04?"}
+    B -- "No (beta &lt;= 0.02)" --&gt; C["Stop &amp; Re-calibrate KL"]
+    B -- "Yes" --&gt; D{"Task already saturated&lt;br/&gt;(trunc ~ 0%, high base pass@1)?"}
+    D -- "Yes" --&gt; E["Stop early / Skip NVMe sweep"]
+    D -- "No" --&gt; F{"Architecture is MoE?"}
+    F -- "Yes" --&gt; G["S16NativeExperts (rank-16 Gram basis; 127.0x measured)"]
+    F -- "No (Dense LLM)" --&gt; H{"Want lowest-risk denoising&lt;br/&gt;from existing snapshots?"}
+    H -- "Yes" --&gt; I["horizon_aware_prefix_ema (PrefixEMA / NormMatchedEMA)"]
+    H -- "No (Need step reduction)" --&gt; J{"FP32 snapshots &amp; dev m &gt;= 100?"}
+    J -- "Yes" --&gt; K["Rank1SNRExtrapolator + LengthGuardSelector"]
+    J -- "No" --&gt; L["Enable FP32TrajectoryTracker first"]</code></pre>
+<h2 id="detailed-comparison">Detailed Comparison<a class="headerlink" href="#detailed-comparison" title="Permanent link">&para;</a></h2>
+<h3 id="1-horizon_aware_prefix_ema-streaming_prefix_ema-zero-risk-default-for-unstable-tails">1. <code>horizon_aware_prefix_ema</code> / <code>streaming_prefix_ema</code> — Zero-Risk Default for Unstable Tails<a class="headerlink" href="#1-horizon_aware_prefix_ema-streaming_prefix_ema-zero-risk-default-for-unstable-tails" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Use when:</strong> You already have <code>K &gt;= 3</code> prefix checkpoints (e.g., steps <code>{10, 20, 30}</code> or <code>{30, 40, 50, 60}</code>) and want to cut variance or rescue a collapsing tail <strong>without running any extra rollouts</strong>. <code>horizon_aware_prefix_ema</code> measures Theorem 6D geometry and picks <code>PrefixEMA</code> (linear regime) or <code>NormMatchedEMA</code> (concave regime) automatically.</li>
+<li><strong>Verified evidence:</strong></li>
+<li>In the 3-seed Denoise-vs-Extrap ablation (<code>KL=0.04</code>, 60 steps), <code>EMA-30</code> scored <strong>59.66% &plusmn; 2.38%</strong> on <code>MBPP</code> (<code>3.76%</code> trunc), beating <code>stop30</code> (<strong>56.81% &plusmn; 2.37%</strong>) by <strong>+2.85 pp</strong> (exact McNemar <em>p</em> = <code>0.0062</code>).</li>
+<li><code>EMA-60</code> rescued 2 of 3 collapsed <code>full60</code> runs, lifting <code>MBPP</code> from <strong>22.70% &plusmn; 31.56%</strong> (<code>62.00%</code> trunc) to <strong>50.97% &plusmn; 10.46%</strong> (<code>19.07%</code> trunc; <strong>+28.27 pp</strong>, <em>p</em> = <code>1.9e-53</code>).</li>
+<li><strong>Unified Horizon Law (<code>T = 30 / 60 / 120</code>, 3 seeds each, <code>n = 771</code> MBPP / <code>n = 492</code> HE):</strong> <code>T=30</code> linear (<code>alpha = 0.668 &amp;plusmn; 0.005</code>) favors <code>PrefixEMA</code> (<code>+2.85 pp</code> vs <code>stop30</code> HE r2, <em>p</em> = <code>0.029</code>; <code>+3.46 pp</code> vs <code>norm_matched</code> HE r2, <em>p</em> = <code>0.0015</code>); <code>T=60</code> concave (<code>alpha = 0.765 &amp;plusmn; 0.013 &gt; 0.728</code>) gives <code>ema60 - full60</code> HE r2 <code>+3.86 pp</code> (<em>p</em> = <code>0.00055</code>) with pure variance cut (<code>+3.25 pp</code>, <em>p</em> = <code>0.0025</code>) tied to pure pullback (<code>+3.25 pp</code>, <em>p</em> = <code>0.0015</code>, <em>p</em> = <code>1</code>); <code>T=120</code> long concave (<code>alpha = 0.750 &amp;plusmn; 0.014 &gt; 0.728</code>) shows <code>NormMatchedEMA</code> beats raw <code>ema120</code> HE r0 <strong><code>+3.25 pp</code></strong> (<code>17/1</code>, <em>p</em> = <code>0.000145</code>), rescues <code>full120</code> MBPP <strong><code>+5.32 pp</code></strong> (<code>69/28</code>, <em>p</em> = <code>3.80e-5</code>; truncation <code>8.95% -&gt; 0.52%</code>, std <code>8.80% -&gt; 2.92%</code>) with zero OOD tax (<code>HE r0 +0.00 pp</code>, <em>p</em> = <code>1</code>; <code>HE r2 +0.20 pp</code>, <em>p</em> = <code>1</code>).</li>
+<li><strong>Caveat:</strong> Across the 3-seed Denoise-vs-Extrap seeds, <code>EMA-60</code> slightly lowered <code>HumanEval r2</code> (<strong>&minus;3.46 pp</strong>, <em>p</em> = <code>0.0076</code>), though in the separate 3-seed <code>T=60</code> concave dissection <code>ema60</code> beat <code>full60</code> on <code>HE r0</code> (<code>+2.44 pp</code>, <em>p</em> = <code>0.00418</code>) and <code>HE r2</code> (<code>+3.86 pp</code>, <em>p</em> = <code>0.00055</code>). At <code>T=30</code>, <code>PrefixEMA</code> is the correct choice; do not norm-match there.</li>
+</ul>
+<h3 id="2-rank1snrextrapolator-lengthguardselector-trace-step-reduction">2. <code>Rank1SNRExtrapolator</code> + <code>LengthGuardSelector</code> (<code>TRACE</code>) — Step Reduction<a class="headerlink" href="#2-rank1snrextrapolator-lengthguardselector-trace-step-reduction" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Use when:</strong> Your RL run is well-regularized (<code>beta &gt;= 0.04</code>), not saturated, you saved <strong>FP32 snapshots</strong>, and your validation split is large enough (<code>m &gt;= 100</code>, ideally <code>m = 150–200</code>) to reliably gate truncation drift.</li>
+<li><strong>Verified evidence:</strong></li>
+<li>3-seed <code>KL=0.04</code> 60-step runs: <strong>42.41% &plusmn; 2.56%</strong> saved (excl. val sweep), <strong>26.10% &plusmn; 2.99%</strong> saved (incl. SNR sweep), with <code>MBPP</code> <strong>60.31% &plusmn; 2.06%</strong> vs <code>full60</code> <strong>57.72% &plusmn; 1.12%</strong> (<em>p</em> = <code>0.0352</code>).</li>
+<li><strong>Caveats:</strong></li>
+<li>In the 3-seed Denoise-vs-Extrap ablation, un-averaged forward <code>trace_extrap</code> scored <strong>53.44%</strong> on <code>MBPP</code> (<strong>&minus;3.37 pp</strong> vs <code>stop30</code>, <em>p</em> = <code>0.0038</code>) — confirming that trajectory extrapolation is <strong>riskier than <code>PrefixEMA</code></strong> when <code>stop30</code> is already strong.</li>
+<li>On the 120-step horizon, aggressive target selection (<code>T*=75</code>) caused <strong><code>HumanEval r0</code> overshoot</strong> (<strong>&minus;9.15 pp</strong> vs <code>stop30</code>, <em>p</em> = <code>0.00073</code>).</li>
+</ul>
+<h3 id="3-s16nativeexperts-sparse-moe-compression-1270x-measured">3. <code>S16NativeExperts</code> — Sparse MoE Compression (<code>127.0x</code> measured)<a class="headerlink" href="#3-s16nativeexperts-sparse-moe-compression-1270x-measured" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Use when:</strong> Fine-tuning large sparse MoE models (e.g., <code>256</code> experts, <code>H=2048</code>) whose static Gram spectrum is anisotropic across depth.</li>
+<li><strong>Verified evidence:</strong> On <code>Qwen4-35B-A3B</code> MoE (3-layer surgical run), <code>S4</code> (<code>0.195%</code> of dimensions) captures <strong>15.29%</strong> (<code>78.28x</code> random) at L19 and <strong>28.64%</strong> (<code>146.65x</code> random) at L39 of FP32 master deltas. The complete <code>alpha = 50</code> causal double dissociation shows <code>S16</code> (<code>0.78%</code> dims) HE <strong>43.8%</strong> vs <code>orth</code> (<code>99.2%</code> dims) <strong>79.7%</strong> (<em>p</em> = <code>1.55e-6</code>) and vs <code>full</code> <strong>3.1%</strong> (<code>+40.6 pp</code>, <em>p</em> = <code>2.98e-8</code>); <code>full</code> vs <code>orth</code> HE <code>-76.6 pp</code> (<em>p</em> = <code>3.55e-15</code>). Measured 3-layer FP32 compression is <strong><code>127.0x</code></strong> (<code>6,442,450,944 B -&gt; 50,724,864 B</code>; nominal <code>2048/16 = 128x</code>).</li>
+<li><strong>Status:</strong> The 40/40-layer <code>S16</code>-native run (<code>167.8M</code> params, <code>127.0x</code> compression) completed 6/6 RLVR rounds and ceiling-limited held-out evaluation (<code>s16_trace_3to6 88.4% / 100.0%</code> vs <code>full6 86.0% / 100.0%</code>, <code>p = 0.5-1.0</code>). In norm-matched <code>alpha = 50</code> controls, <code>orth</code> outperforms <code>S16</code> and <code>full</code>.</li>
+</ul>
+<h3 id="4-when-to-stop-instead-of-extrapolating">4. When to <strong>STOP</strong> Instead of Extrapolating<a class="headerlink" href="#4-when-to-stop-instead-of-extrapolating" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Symptom</th>
+<th style="text-align: left;">Action</th>
+<th style="text-align: left;">Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>beta &lt;= 0.02</code> (weak/no KL)</td>
+<td style="text-align: left;">Stop &amp; re-calibrate KL to <code>&gt;= 0.04</code></td>
+<td style="text-align: left;"><code>beta = 0.0</code> can hit <code>100.0%</code> truncation across <em>all</em> arms; <code>beta = 0.03</code> boundary still shows <code>14.79%</code> truncation (<code>TRACE</code> <code>60.70%</code> MBPP, <code>+6.71 pp</code> HE r2 vs <code>full60</code>, <em>p</em> = <code>0.0034</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Base <code>MBPP</code> already <code>~78%</code> with <code>0.00%</code> trunc</td>
+<td style="text-align: left;">Stop early; skip NVMe sweep</td>
+<td style="text-align: left;">On <code>Qwen3-8B</code>, NVMe sweep (<code>742.49 s</code>) exceeded saved training (<code>660.41 s</code>), yielding <strong>&minus;40.10%</strong> net time</td>
+</tr>
+<tr>
+<td style="text-align: left;">Only BF16 checkpoints saved</td>
+<td style="text-align: left;">Do not rely on BF16 trajectory fits</td>
+<td style="text-align: left;"><code>89%</code> polar zeroing biases explained variance downward (<code>~0.81</code> BF16 vs <code>~0.94</code> FP32)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Synchronous small-batch <code>g=2-&gt;4</code> probing</td>
+<td style="text-align: left;">Keep <code>OnlineHorizonEMA</code> (<code>49.4%</code> saved); avoid serial 2-stage decode</td>
+<td style="text-align: left;">Naive serial Stage 2 adds a <code>+10.9 s (+61.5%)</code> launch penalty (<code>38.0%</code> vs <code>49.4%</code> saved) despite <code>-35.4%</code> rollouts; requires continuous batching (vLLM/SGLang) or compute-bound large models</td>
+</tr>
+</tbody>
+</table>
+<h2 id="choosing-dev_m-and-dcap-length-guard-bootstrap-matrix">Choosing <code>dev_m</code> and <code>dcap</code> (Length-Guard Bootstrap Matrix)<a class="headerlink" href="#choosing-dev_m-and-dcap-length-guard-bootstrap-matrix" title="Permanent link">&para;</a></h2>
+<p>From the <code>MATH-500</code> bootstrap matrix (<code>5,000</code> bootstrap draws, <code>cycle6_aggregate_2026-12-26.json</code>):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Dev size <code>m</code></th>
+<th style="text-align: center;"><code>dcap</code></th>
+<th style="text-align: center;"><code>P(beat stop)</code></th>
+<th style="text-align: center;"><code>P(hurt stop)</code></th>
+<th style="text-align: center;">Mean gain vs stop</th>
+<th style="text-align: center;">Mean gain vs relex</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><code>50</code></td>
+<td style="text-align: center;"><code>0.05</code></td>
+<td style="text-align: center;"><code>62.32%</code></td>
+<td style="text-align: center;"><code>5.58%</code></td>
+<td style="text-align: center;"><code>+1.483 pp</code></td>
+<td style="text-align: center;"><code>+2.681 pp</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>100</code></td>
+<td style="text-align: center;"><code>0.05</code></td>
+<td style="text-align: center;"><code>78.06%</code></td>
+<td style="text-align: center;"><code>3.60%</code></td>
+<td style="text-align: center;"><code>+1.838 pp</code></td>
+<td style="text-align: center;"><code>+3.054 pp</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>100</code></td>
+<td style="text-align: center;"><code>0.08</code></td>
+<td style="text-align: center;"><code>86.94%</code></td>
+<td style="text-align: center;"><code>5.00%</code></td>
+<td style="text-align: center;"><code>+2.055 pp</code></td>
+<td style="text-align: center;"><code>+3.272 pp</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>150</code></td>
+<td style="text-align: center;"><code>0.08</code></td>
+<td style="text-align: center;"><code>93.10%</code></td>
+<td style="text-align: center;"><code>2.44%</code></td>
+<td style="text-align: center;"><code>+2.184 pp</code></td>
+<td style="text-align: center;"><code>+3.377 pp</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>200</code></td>
+<td style="text-align: center;"><code>0.08</code></td>
+<td style="text-align: center;"><code>96.52%</code></td>
+<td style="text-align: center;"><code>1.30%</code></td>
+<td style="text-align: center;"><code>+2.253 pp</code></td>
+<td style="text-align: center;"><code>+3.485 pp</code></td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>trace_rl.core.length_guard.recommend_dev_size_and_cap</code> to pick conservative defaults (<code>m &gt;= 100</code>, <code>dcap</code> in <code>0.05–0.08</code>).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright 2026 Chronostesis — Apache-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

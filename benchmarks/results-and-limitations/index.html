@@ -1,0 +1,1916 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Cut 42%-50% Agentic RL & RLVR rollout compute while matching or beating full training — FP32 PrefixEMA, TRACE SNR gate, BF16 deadzone audit, and 128x S16 MoE subspace adapters.">
+      
+      
+      
+        <link rel="canonical" href="https://chronostesis.github.io/trace-rl/benchmarks/results-and-limitations/">
+      
+      
+        <link rel="prev" href="../../theory/pillars-overview/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Results & Honest Limitations - TRACE-RL</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#results-honest-limitations" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="TRACE-RL" class="md-header__button md-logo" aria-label="TRACE-RL" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            TRACE-RL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Results & Honest Limitations
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/chronostesis/trace-rl" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    chronostesis/trace-rl
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/when-to-use-what/" class="md-tabs__link">
+          
+  
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../theory/pillars-overview/" class="md-tabs__link">
+          
+  
+  
+  Theory
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+  Benchmarks
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="TRACE-RL" class="md-nav__button md-logo" aria-label="TRACE-RL" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    TRACE-RL
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/chronostesis/trace-rl" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    chronostesis/trace-rl
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/when-to-use-what/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When to Use What
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/kl-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    KL Calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/memory-and-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory & Systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/moe-subspace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MoE Subspace (S16)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Theory
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/pillars-overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pillars 5-7 Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Benchmarks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results & Honest Limitations
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results & Honest Limitations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-three-seed-trace-benchmark-kl-004-60-steps-qwen25-15b-coding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Three-Seed TRACE Benchmark (KL = 0.04, 60 Steps, Qwen2.5-1.5B Coding)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-three-seed-denoise-vs-extrap-matrix-kl-004-60-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Three-Seed Denoise vs Extrap Matrix (KL = 0.04, 60 Steps)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-unified-horizon-law-three-seed-t-30-60-120-prefixema-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Unified Horizon Law: Three-Seed T = 30 / 60 / 120 PrefixEMA Study
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Unified Horizon Law: Three-Seed T = 30 / 60 / 120 PrefixEMA Study">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-t-30-linear-regime-mechanism-3-seeds-8-arms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 T = 30 Linear-Regime Mechanism (3 seeds, 8 arms)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-t-60-concave-regime-dissection-3-seeds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 T = 60 Concave-Regime Dissection (3 seeds)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-t-120-long-horizon-prefixema-3-seeds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 T = 120 Long-Horizon PrefixEMA (3 seeds)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-single-run-120-step-trace-qwen3-8b-30-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Single-Run 120-Step TRACE &amp; Qwen3-8B (30 Steps)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Single-Run 120-Step TRACE &amp; Qwen3-8B (30 Steps)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#120-step-horizon-kl-004-1-run-cycle5_aggregate_2026-12-25json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        120-Step Horizon (KL = 0.04, 1 run; cycle5_aggregate_2026-12-25.json)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qwen3-8b-coding-kl-004-30-steps-1-run-cycle6_aggregate_2026-12-26json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qwen3-8B Coding (KL = 0.04, 30 Steps, 1 run; cycle6_aggregate_2026-12-26.json)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-five-point-kl-cliff-beta-000-004" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Five-Point KL Cliff (beta = 0.00 .. 0.04)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-complete-qwen4-35b-a3b-568b-1270x-causal-double-dissociation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Complete Qwen4-35B-A3B (56.8B) 127.0x Causal Double Dissociation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-v030-dual-geometry-precision-attribution-moe-causal-controls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. v0.3.0 Dual Geometry, Precision Attribution &amp; MoE Causal Controls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#honest-limitations-failure-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Honest Limitations &amp; Failure Modes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-three-seed-trace-benchmark-kl-004-60-steps-qwen25-15b-coding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Three-Seed TRACE Benchmark (KL = 0.04, 60 Steps, Qwen2.5-1.5B Coding)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-three-seed-denoise-vs-extrap-matrix-kl-004-60-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Three-Seed Denoise vs Extrap Matrix (KL = 0.04, 60 Steps)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-unified-horizon-law-three-seed-t-30-60-120-prefixema-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Unified Horizon Law: Three-Seed T = 30 / 60 / 120 PrefixEMA Study
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Unified Horizon Law: Three-Seed T = 30 / 60 / 120 PrefixEMA Study">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-t-30-linear-regime-mechanism-3-seeds-8-arms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 T = 30 Linear-Regime Mechanism (3 seeds, 8 arms)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-t-60-concave-regime-dissection-3-seeds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 T = 60 Concave-Regime Dissection (3 seeds)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-t-120-long-horizon-prefixema-3-seeds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 T = 120 Long-Horizon PrefixEMA (3 seeds)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-single-run-120-step-trace-qwen3-8b-30-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Single-Run 120-Step TRACE &amp; Qwen3-8B (30 Steps)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Single-Run 120-Step TRACE &amp; Qwen3-8B (30 Steps)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#120-step-horizon-kl-004-1-run-cycle5_aggregate_2026-12-25json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        120-Step Horizon (KL = 0.04, 1 run; cycle5_aggregate_2026-12-25.json)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qwen3-8b-coding-kl-004-30-steps-1-run-cycle6_aggregate_2026-12-26json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qwen3-8B Coding (KL = 0.04, 30 Steps, 1 run; cycle6_aggregate_2026-12-26.json)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-five-point-kl-cliff-beta-000-004" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Five-Point KL Cliff (beta = 0.00 .. 0.04)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-complete-qwen4-35b-a3b-568b-1270x-causal-double-dissociation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Complete Qwen4-35B-A3B (56.8B) 127.0x Causal Double Dissociation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-v030-dual-geometry-precision-attribution-moe-causal-controls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. v0.3.0 Dual Geometry, Precision Attribution &amp; MoE Causal Controls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#honest-limitations-failure-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Honest Limitations &amp; Failure Modes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="results-honest-limitations">Results &amp; Honest Limitations<a class="headerlink" href="#results-honest-limitations" title="Permanent link">&para;</a></h1>
+<p>All metrics on this page are reported verbatim from verified experiment JSONs. Positive gains, null results, negative side effects, and scope limits are listed side by side.</p>
+<hr />
+<h2 id="1-three-seed-trace-benchmark-kl-004-60-steps-qwen25-15b-coding">1. Three-Seed <code>TRACE</code> Benchmark (<code>KL = 0.04</code>, 60 Steps, <code>Qwen2.5-1.5B</code> Coding)<a class="headerlink" href="#1-three-seed-trace-benchmark-kl-004-60-steps-qwen25-15b-coding" title="Permanent link">&para;</a></h2>
+<p>Source: <code>cycle5_aggregate_2026-12-25.json</code> (<code>n = 3</code> seeds: <code>20261224</code>, <code>20261225</code>, <code>20261226</code>).</p>
+<ul>
+<li><strong>Wall-clock savings vs <code>full60</code>:</strong></li>
+<li>Excluding validation sweep: <strong><code>42.41% &amp;plusmn; 2.56%</code></strong> (values: <code>42.77%</code>, <code>39.69%</code>, <code>44.78%</code>)</li>
+<li>Including FP32 sweep: <strong><code>26.49% &amp;plusmn; 3.04%</code></strong></li>
+<li>Including SNR sweep: <strong><code>26.10% &amp;plusmn; 2.99%</code></strong> (values: <code>28.75%</code>, <code>22.86%</code>, <code>26.70%</code>)</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Arm</th>
+<th style="text-align: center;"><code>MBPP r0</code> pass@1</th>
+<th style="text-align: center;"><code>MBPP</code> trunc</th>
+<th style="text-align: center;"><code>HumanEval r0</code></th>
+<th style="text-align: center;"><code>HumanEval r2</code></th>
+<th style="text-align: center;"><code>HE r2</code> rescued</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>base</code></td>
+<td style="text-align: center;"><code>22.57% &amp;plusmn; 0.00%</code></td>
+<td style="text-align: center;"><code>63.81%</code></td>
+<td style="text-align: center;"><code>32.93% &amp;plusmn; 0.00%</code></td>
+<td style="text-align: center;"><code>35.98% &amp;plusmn; 0.00%</code></td>
+<td style="text-align: center;"><code>5.00</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>stop30</code></td>
+<td style="text-align: center;"><code>59.79% &amp;plusmn; 2.97%</code></td>
+<td style="text-align: center;"><code>0.78%</code></td>
+<td style="text-align: center;"><code>29.27% &amp;plusmn; 1.22%</code></td>
+<td style="text-align: center;"><code>38.21% &amp;plusmn; 0.35%</code></td>
+<td style="text-align: center;"><code>14.67</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>bf16_relex30</code></td>
+<td style="text-align: center;"><code>59.14% &amp;plusmn; 2.06%</code></td>
+<td style="text-align: center;"><code>0.00%</code></td>
+<td style="text-align: center;"><code>29.47% &amp;plusmn; 3.36%</code></td>
+<td style="text-align: center;"><code>36.18% &amp;plusmn; 5.33%</code></td>
+<td style="text-align: center;"><code>11.00</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>fp32_relex30</code></td>
+<td style="text-align: center;"><code>59.79% &amp;plusmn; 1.12%</code></td>
+<td style="text-align: center;"><code>0.26%</code></td>
+<td style="text-align: center;"><code>29.88% &amp;plusmn; 3.81%</code></td>
+<td style="text-align: center;"><code>36.38% &amp;plusmn; 6.72%</code></td>
+<td style="text-align: center;"><code>10.67</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>snr_fp32_relex30</code></strong></td>
+<td style="text-align: center;"><strong><code>60.31% &amp;plusmn; 2.06%</code></strong></td>
+<td style="text-align: center;"><code>0.39%</code></td>
+<td style="text-align: center;"><strong><code>31.50% &amp;plusmn; 4.28%</code></strong></td>
+<td style="text-align: center;"><code>38.62% &amp;plusmn; 5.11%</code></td>
+<td style="text-align: center;"><code>11.67</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>tats_snr</code></strong></td>
+<td style="text-align: center;"><strong><code>60.31% &amp;plusmn; 2.06%</code></strong></td>
+<td style="text-align: center;"><code>0.39%</code></td>
+<td style="text-align: center;"><strong><code>31.50% &amp;plusmn; 4.28%</code></strong></td>
+<td style="text-align: center;"><strong><code>38.82% &amp;plusmn; 3.07%</code></strong></td>
+<td style="text-align: center;"><code>12.00</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>full60</code></td>
+<td style="text-align: center;"><code>57.72% &amp;plusmn; 1.12%</code></td>
+<td style="text-align: center;"><code>0.78%</code></td>
+<td style="text-align: center;"><code>29.88% &amp;plusmn; 1.83%</code></td>
+<td style="text-align: center;"><code>37.40% &amp;plusmn; 1.86%</code></td>
+<td style="text-align: center;"><code>12.33</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pooled paired exact McNemar highlights:</strong>
+- <code>snr_fp32_relex30</code> vs <code>full60</code> (<code>MBPP</code>, <code>n=771</code>): <strong><code>+2.59 pp</code></strong> (<code>51</code> vs <code>31</code>, <em>p</em> = <code>0.0352</code>)
+- <code>snr_fp32_relex30</code> vs <code>stop30</code> (<code>HE r0</code>, <code>n=492</code>): <strong><code>+2.24 pp</code></strong> (<code>18</code> vs <code>7</code>, <em>p</em> = <code>0.0433</code>)
+- <code>snr_fp32_relex30</code> vs <code>bf16_relex30</code> (<code>HE r0</code>, <code>n=492</code>): <strong><code>+2.03 pp</code></strong> (<code>13</code> vs <code>3</code>, <em>p</em> = <code>0.0213</code>)
+- <code>tats_snr</code> vs <code>fp32_relex30</code> (<code>HE r2</code>, <code>n=492</code>): <strong><code>+2.44 pp</code></strong> (<code>20</code> vs <code>8</code>, <em>p</em> = <code>0.0357</code>)</p>
+<hr />
+<h2 id="2-three-seed-denoise-vs-extrap-matrix-kl-004-60-steps">2. Three-Seed Denoise vs Extrap Matrix (<code>KL = 0.04</code>, 60 Steps)<a class="headerlink" href="#2-three-seed-denoise-vs-extrap-matrix-kl-004-60-steps" title="Permanent link">&para;</a></h2>
+<p>Source: <code>cycle6_aggregate_2026-12-26.json</code> (<code>n = 3</code> seeds: <code>20261224</code>, <code>20261225</code>, <code>20261226</code>). In this batch, <strong>2 of 3 <code>full60</code> runs collapsed</strong> (seed 1: <code>4.67%</code> / <code>96.11%</code> trunc; seed 3: <code>4.28%</code> / <code>89.11%</code> trunc; seed 2: <code>59.14%</code> / <code>0.78%</code> trunc).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Arm</th>
+<th style="text-align: center;"><code>MBPP r0</code> pass@1</th>
+<th style="text-align: center;"><code>MBPP</code> trunc</th>
+<th style="text-align: center;"><code>HumanEval r0</code></th>
+<th style="text-align: center;"><code>HumanEval r2</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>base</code></td>
+<td style="text-align: center;"><code>22.57% &amp;plusmn; 0.00%</code></td>
+<td style="text-align: center;"><code>63.81%</code></td>
+<td style="text-align: center;"><code>32.93% &amp;plusmn; 0.00%</code></td>
+<td style="text-align: center;"><code>35.98% &amp;plusmn; 0.00%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>stop30</code></td>
+<td style="text-align: center;"><code>56.81% &amp;plusmn; 2.37%</code></td>
+<td style="text-align: center;"><code>5.19%</code></td>
+<td style="text-align: center;"><code>29.88% &amp;plusmn; 3.66%</code></td>
+<td style="text-align: center;"><code>33.74% &amp;plusmn; 2.14%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ema30</code></strong></td>
+<td style="text-align: center;"><strong><code>59.66% &amp;plusmn; 2.38%</code></strong></td>
+<td style="text-align: center;"><strong><code>3.76%</code></strong></td>
+<td style="text-align: center;"><strong><code>31.10% &amp;plusmn; 3.05%</code></strong></td>
+<td style="text-align: center;"><code>33.94% &amp;plusmn; 2.31%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>denoise30_r1</code></td>
+<td style="text-align: center;"><code>56.94% &amp;plusmn; 2.59%</code></td>
+<td style="text-align: center;"><code>4.28%</code></td>
+<td style="text-align: center;"><code>30.08% &amp;plusmn; 5.26%</code></td>
+<td style="text-align: center;"><code>33.54% &amp;plusmn; 4.84%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>denoise30_snr</code></td>
+<td style="text-align: center;"><code>56.03% &amp;plusmn; 1.78%</code></td>
+<td style="text-align: center;"><code>4.28%</code></td>
+<td style="text-align: center;"><code>29.67% &amp;plusmn; 5.33%</code></td>
+<td style="text-align: center;"><code>34.15% &amp;plusmn; 3.39%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>trace_extrap</code></td>
+<td style="text-align: center;"><code>53.44% &amp;plusmn; 3.84%</code></td>
+<td style="text-align: center;"><code>7.13%</code></td>
+<td style="text-align: center;"><code>27.03% &amp;plusmn; 5.50%</code></td>
+<td style="text-align: center;"><code>30.49% &amp;plusmn; 4.84%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>full60</code></td>
+<td style="text-align: center;"><code>22.70% &amp;plusmn; 31.56%</code></td>
+<td style="text-align: center;"><code>62.00%</code></td>
+<td style="text-align: center;"><code>27.85% &amp;plusmn; 1.53%</code></td>
+<td style="text-align: center;"><code>35.16% &amp;plusmn; 4.33%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ema60</code></strong></td>
+<td style="text-align: center;"><strong><code>50.97% &amp;plusmn; 10.46%</code></strong></td>
+<td style="text-align: center;"><code>19.07%</code></td>
+<td style="text-align: center;"><code>27.24% &amp;plusmn; 2.75%</code></td>
+<td style="text-align: center;"><code>31.71% &amp;plusmn; 2.66%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>denoise60_snr</code></td>
+<td style="text-align: center;"><code>29.05% &amp;plusmn; 25.59%</code></td>
+<td style="text-align: center;"><code>53.96%</code></td>
+<td style="text-align: center;"><code>28.46% &amp;plusmn; 2.14%</code></td>
+<td style="text-align: center;"><code>33.74% &amp;plusmn; 2.88%</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key pooled paired exact McNemar comparisons:</strong>
+- <code>ema30</code> vs <code>stop30</code> (<code>MBPP</code>): <strong><code>+2.85 pp</code></strong> (<code>41</code> vs <code>19</code>, <em>p</em> = <code>0.0062</code>)
+- <code>ema30</code> vs <code>denoise30_snr</code> (<code>MBPP</code>): <strong><code>+3.63 pp</code></strong> (<code>45</code> vs <code>17</code>, <em>p</em> = <code>0.00050</code>)
+- <code>ema60</code> vs <code>full60</code> (<code>MBPP</code>): <strong><code>+28.27 pp</code></strong> (<code>230</code> vs <code>12</code>, <em>p</em> = <code>1.91e-53</code>) — rescued both collapsed seeds
+- <code>denoise60_snr</code> vs <code>full60</code> (<code>MBPP</code>): <strong><code>+6.36 pp</code></strong> (<code>53</code> vs <code>4</code>, <em>p</em> = <code>5.91e-12</code>)
+- <strong>Negative result:</strong> <code>trace_extrap</code> vs <code>stop30</code> (<code>MBPP</code>): <strong><code>-3.37 pp</code></strong> (<code>25</code> vs <code>51</code>, <em>p</em> = <code>0.0038</code>); <code>HE r0</code>: <strong><code>-2.85 pp</code></strong> (<em>p</em> = <code>0.0066</code>); <code>HE r2</code>: <strong><code>-3.25 pp</code></strong> (<em>p</em> = <code>0.0070</code>).
+- <strong>Negative result:</strong> <code>ema60</code> vs <code>full60</code> (<code>HE r2</code>): <strong><code>-3.46 pp</code></strong> (<code>10</code> vs <code>27</code>, <em>p</em> = <code>0.0076</code>).</p>
+<hr />
+<h2 id="3-unified-horizon-law-three-seed-t-30-60-120-prefixema-study">3. Unified Horizon Law: Three-Seed <code>T = 30 / 60 / 120</code> PrefixEMA Study<a class="headerlink" href="#3-unified-horizon-law-three-seed-t-30-60-120-prefixema-study" title="Permanent link">&para;</a></h2>
+<p>Source: <code>cycle6_aggregate_2026-12-26.json</code> (<code>direction_b2_ema_mechanism</code>, <code>direction_b3_ema60_dissection</code>, <code>direction_c7_ema120_horizon</code>; <code>n = 3</code> seeds each: <code>20261224</code>, <code>20261225</code>, <code>20261226</code>; pooled <code>n = 771</code> MBPP / <code>n = 492</code> HE).</p>
+<p>Theorem 6D's regime rule (<code>alpha_ema &gt; sqrt((K+1)(2K+1)/(6K^2))</code> ⇒ concave) is confirmed across all three horizons; the <code>horizon_aware_prefix_ema(...)</code> API encodes this rule.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Horizon (3 seeds)</th>
+<th style="text-align: left;"><code>alpha_ema</code> (mean &plusmn; std)</th>
+<th style="text-align: left;">Regime</th>
+<th style="text-align: left;">Selected operator</th>
+<th style="text-align: left;">Key paired evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>T = 30</code></td>
+<td style="text-align: left;"><code>0.668 &amp;plusmn; 0.005</code></td>
+<td style="text-align: left;">linear</td>
+<td style="text-align: left;"><strong><code>PrefixEMA</code></strong></td>
+<td style="text-align: left;"><code>+2.85 pp</code> vs <code>stop30</code> HE r2 (<em>p</em> = <code>0.029</code>); <code>+3.46 pp</code> vs <code>norm_matched</code> HE r2 (<em>p</em> = <code>0.0015</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>T = 60</code></td>
+<td style="text-align: left;"><code>0.765 &amp;plusmn; 0.013 &gt; 0.728</code></td>
+<td style="text-align: left;">concave</td>
+<td style="text-align: left;">either (<em>p</em> = <code>1</code>)</td>
+<td style="text-align: left;"><code>ema60 - full60</code> HE r2 <code>+3.86 pp</code> (<em>p</em> = <code>0.00055</code>); pure variance cut <code>+3.25 pp</code> (<em>p</em> = <code>0.0025</code>) ties pure pullback <code>+3.25 pp</code> (<em>p</em> = <code>0.0015</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>T = 120</code></td>
+<td style="text-align: left;"><code>0.750 &amp;plusmn; 0.014 &gt; 0.728</code></td>
+<td style="text-align: left;">long concave</td>
+<td style="text-align: left;"><strong><code>NormMatchedEMA</code></strong></td>
+<td style="text-align: left;">beats raw <code>ema120</code> HE r0 <code>+3.25 pp</code> (<code>17/1</code>, <em>p</em> = <code>0.000145</code>); rescues <code>full120</code> MBPP <code>+5.32 pp</code> (<code>69/28</code>, <em>p</em> = <code>3.80e-5</code>); zero OOD tax (<code>HE r0 +0.00 pp</code>, <em>p</em> = <code>1</code>; <code>HE r2 +0.20 pp</code>, <em>p</em> = <code>1</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="31-t-30-linear-regime-mechanism-3-seeds-8-arms">3.1 <code>T = 30</code> Linear-Regime Mechanism (3 seeds, 8 arms)<a class="headerlink" href="#31-t-30-linear-regime-mechanism-3-seeds-8-arms" title="Permanent link">&para;</a></h3>
+<p>Geometry: <code>alpha_ema = 0.668 &amp;plusmn; 0.005</code> (linear-drift theory <code>2/3 = 0.6667</code>, deviation <code>+0.000885</code>), <code>alpha_ema6 = 0.584 &amp;plusmn; 0.003</code> (<code>7/12 = 0.5833</code>), <code>T_ema = 20.0265 &amp;plusmn; 0.1489</code>, <code>cos(d30, dema3) = 0.7065 &amp;plusmn; 0.0041</code>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Arm</th>
+<th style="text-align: center;"><code>MBPP r0</code> pass@1</th>
+<th style="text-align: center;"><code>MBPP</code> trunc</th>
+<th style="text-align: center;"><code>HumanEval r0</code></th>
+<th style="text-align: center;"><code>HumanEval r2</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>stop30</code></td>
+<td style="text-align: center;"><code>57.72% &amp;plusmn; 1.12%</code></td>
+<td style="text-align: center;"><code>0.65%</code></td>
+<td style="text-align: center;"><code>31.50% &amp;plusmn; 1.27%</code></td>
+<td style="text-align: center;"><code>36.18% &amp;plusmn; 2.75%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>shrink_t20</code></td>
+<td style="text-align: center;"><code>57.59% &amp;plusmn; 1.70%</code></td>
+<td style="text-align: center;"><code>0.78%</code></td>
+<td style="text-align: center;"><code>31.50% &amp;plusmn; 0.93%</code></td>
+<td style="text-align: center;"><code>36.79% &amp;plusmn; 1.96%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ema30_3pt</code></strong></td>
+<td style="text-align: center;"><code>56.68% &amp;plusmn; 1.12%</code></td>
+<td style="text-align: center;"><code>1.04%</code></td>
+<td style="text-align: center;"><strong><code>31.71% &amp;plusmn; 1.22%</code></strong></td>
+<td style="text-align: center;"><strong><code>39.02% &amp;plusmn; 0.61%</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ema30_6pt</code></td>
+<td style="text-align: center;"><code>57.85% &amp;plusmn; 1.19%</code></td>
+<td style="text-align: center;"><code>1.69%</code></td>
+<td style="text-align: center;"><code>31.50% &amp;plusmn; 0.70%</code></td>
+<td style="text-align: center;"><code>37.40% &amp;plusmn; 0.93%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ema30_norm_matched</code></td>
+<td style="text-align: center;"><code>56.29% &amp;plusmn; 1.57%</code></td>
+<td style="text-align: center;"><code>1.04%</code></td>
+<td style="text-align: center;"><code>29.67% &amp;plusmn; 0.35%</code></td>
+<td style="text-align: center;"><code>35.57% &amp;plusmn; 0.93%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>denoise30_snr_T30</code></td>
+<td style="text-align: center;"><code>57.20% &amp;plusmn; 1.40%</code></td>
+<td style="text-align: center;"><code>0.52%</code></td>
+<td style="text-align: center;"><code>31.71% &amp;plusmn; 1.06%</code></td>
+<td style="text-align: center;"><code>36.99% &amp;plusmn; 3.13%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>denoise30_snr_T_ema</code></td>
+<td style="text-align: center;"><code>57.20% &amp;plusmn; 0.39%</code></td>
+<td style="text-align: center;"><code>0.65%</code></td>
+<td style="text-align: center;"><code>31.71% &amp;plusmn; 1.61%</code></td>
+<td style="text-align: center;"><code>38.21% &amp;plusmn; 0.35%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ema_rank1_hybrid</code></td>
+<td style="text-align: center;"><code>56.29% &amp;plusmn; 0.22%</code></td>
+<td style="text-align: center;"><code>0.39%</code></td>
+<td style="text-align: center;"><code>30.89% &amp;plusmn; 1.96%</code></td>
+<td style="text-align: center;"><code>36.38% &amp;plusmn; 1.41%</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pooled paired exact McNemar (<code>n = 771</code> MBPP / <code>n = 492</code> HE):</strong>
+- <code>ema30_3pt</code> vs <code>stop30</code>: HE r2 <strong><code>+2.85 pp</code></strong> (<code>25</code> vs <code>11</code>, <em>p</em> = <code>0.0288</code>); MBPP <code>-1.04 pp</code> (<code>21</code> vs <code>29</code>, <em>p</em> = <code>0.322</code>); HE r0 <code>+0.20 pp</code> (<code>10</code> vs <code>9</code>, <em>p</em> = <code>1</code>).
+- <code>ema30_3pt</code> vs <code>ema30_norm_matched</code>: HE r2 <strong><code>+3.46 pp</code></strong> (<code>22</code> vs <code>5</code>, <em>p</em> = <code>0.00151</code>); HE r0 <strong><code>+2.03 pp</code></strong> (<code>13</code> vs <code>3</code>, <em>p</em> = <code>0.0213</code>).
+- <code>ema30_3pt</code> vs <code>shrink_t20</code>: HE r2 <strong><code>+2.24 pp</code></strong> (<code>18</code> vs <code>7</code>, <em>p</em> = <code>0.0433</code>).
+- <code>ema30_6pt</code> vs <code>ema30_3pt</code>: MBPP <strong><code>+1.17 pp</code></strong> (<code>13</code> vs <code>4</code>, <em>p</em> = <code>0.0490</code>).
+- <code>ema_rank1_hybrid</code> vs <code>ema30_3pt</code>: HE r2 <strong><code>-2.64 pp</code></strong> (<code>5</code> vs <code>18</code>, <em>p</em> = <code>0.0106</code>).</p>
+<h3 id="32-t-60-concave-regime-dissection-3-seeds">3.2 <code>T = 60</code> Concave-Regime Dissection (3 seeds)<a class="headerlink" href="#32-t-60-concave-regime-dissection-3-seeds" title="Permanent link">&para;</a></h3>
+<p>Geometry: <code>alpha_ema60 = 0.765 &amp;plusmn; 0.013</code>, <code>cos(d60, dema60) = 0.7988 &amp;plusmn; 0.0112</code>, <code>cos(d45, dema60) = 0.9253 &amp;plusmn; 0.0052</code>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Arm</th>
+<th style="text-align: center;"><code>MBPP r0</code> pass@1</th>
+<th style="text-align: center;"><code>MBPP</code> trunc</th>
+<th style="text-align: center;"><code>HumanEval r0</code></th>
+<th style="text-align: center;"><code>HumanEval r2</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>stop30</code></td>
+<td style="text-align: center;"><code>60.96% &amp;plusmn; 0.59%</code></td>
+<td style="text-align: center;"><code>4.67%</code></td>
+<td style="text-align: center;"><code>32.32% &amp;plusmn; 1.22%</code></td>
+<td style="text-align: center;"><code>35.98% &amp;plusmn; 1.22%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>stop45</code></td>
+<td style="text-align: center;"><code>61.35% &amp;plusmn; 0.90%</code></td>
+<td style="text-align: center;"><code>5.32%</code></td>
+<td style="text-align: center;"><code>30.69% &amp;plusmn; 1.27%</code></td>
+<td style="text-align: center;"><code>33.74% &amp;plusmn; 0.70%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>full60</code></td>
+<td style="text-align: center;"><code>60.57% &amp;plusmn; 1.19%</code></td>
+<td style="text-align: center;"><code>2.72%</code></td>
+<td style="text-align: center;"><code>29.27% &amp;plusmn; 0.61%</code></td>
+<td style="text-align: center;"><code>31.71% &amp;plusmn; 2.11%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ema60</code></strong></td>
+<td style="text-align: center;"><code>61.09% &amp;plusmn; 0.78%</code></td>
+<td style="text-align: center;"><code>4.54%</code></td>
+<td style="text-align: center;"><strong><code>31.71% &amp;plusmn; 1.06%</code></strong></td>
+<td style="text-align: center;"><strong><code>35.57% &amp;plusmn; 1.41%</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>shrink60_to_ema</code></td>
+<td style="text-align: center;"><code>60.70% &amp;plusmn; 0.67%</code></td>
+<td style="text-align: center;"><code>1.56%</code></td>
+<td style="text-align: center;"><code>31.10% &amp;plusmn; 1.06%</code></td>
+<td style="text-align: center;"><code>34.96% &amp;plusmn; 1.27%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ema60_norm_matched</code></td>
+<td style="text-align: center;"><code>61.74% &amp;plusmn; 2.47%</code></td>
+<td style="text-align: center;"><code>7.13%</code></td>
+<td style="text-align: center;"><code>31.30% &amp;plusmn; 0.35%</code></td>
+<td style="text-align: center;"><code>34.96% &amp;plusmn; 1.27%</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pooled paired exact McNemar (<code>n = 771</code> MBPP / <code>n = 492</code> HE):</strong>
+- <code>ema60</code> vs <code>full60</code>: HE r2 <strong><code>+3.86 pp</code></strong> (<code>24</code> vs <code>5</code>, <em>p</em> = <code>0.000546</code>); HE r0 <strong><code>+2.44 pp</code></strong> (<code>14</code> vs <code>2</code>, <em>p</em> = <code>0.00418</code>); MBPP <code>+0.52 pp</code> (<code>23</code> vs <code>19</code>, <em>p</em> = <code>0.644</code>).
+- <code>ema60_norm_matched</code> (pure variance cut) vs <code>full60</code>: HE r2 <strong><code>+3.25 pp</code></strong> (<code>21</code> vs <code>5</code>, <em>p</em> = <code>0.00249</code>); HE r0 <strong><code>+2.03 pp</code></strong> (<code>12</code> vs <code>2</code>, <em>p</em> = <code>0.0129</code>); MBPP <code>+1.17 pp</code> (<code>20</code> vs <code>11</code>, <em>p</em> = <code>0.150</code>).
+- <code>shrink60_to_ema</code> (pure pullback) vs <code>full60</code>: HE r2 <strong><code>+3.25 pp</code></strong> (<code>20</code> vs <code>4</code>, <em>p</em> = <code>0.00154</code>); HE r0 <strong><code>+1.83 pp</code></strong> (<code>10</code> vs <code>1</code>, <em>p</em> = <code>0.0117</code>); MBPP <code>+0.13 pp</code> (<code>9</code> vs <code>8</code>, <em>p</em> = <code>1</code>).
+- <code>ema60_norm_matched</code> vs <code>shrink60_to_ema</code>: HE r0 <code>+0.20 pp</code> (<code>8</code> vs <code>7</code>, <em>p</em> = <code>1</code>); HE r2 <code>0.00 pp</code> (<code>14</code> vs <code>14</code>, <em>p</em> = <code>1</code>).</p>
+<h3 id="33-t-120-long-horizon-prefixema-3-seeds">3.3 <code>T = 120</code> Long-Horizon PrefixEMA (3 seeds)<a class="headerlink" href="#33-t-120-long-horizon-prefixema-3-seeds" title="Permanent link">&para;</a></h3>
+<p>Geometry: <code>alpha_ema30 = 0.6579 &amp;plusmn; 0.0193</code>, <code>alpha_ema60 = 0.7783 &amp;plusmn; 0.0128</code>, <code>alpha_ema120 = 0.7495 &amp;plusmn; 0.0136</code>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Arm</th>
+<th style="text-align: center;"><code>MBPP r0</code> pass@1</th>
+<th style="text-align: center;"><code>MBPP</code> trunc</th>
+<th style="text-align: center;"><code>HumanEval r0</code></th>
+<th style="text-align: center;"><code>HumanEval r2</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>stop30</code></td>
+<td style="text-align: center;"><code>60.57% &amp;plusmn; 0.45%</code></td>
+<td style="text-align: center;"><code>2.46%</code></td>
+<td style="text-align: center;"><code>31.10% &amp;plusmn; 1.22%</code></td>
+<td style="text-align: center;"><code>34.55% &amp;plusmn; 0.35%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ema30</code></td>
+<td style="text-align: center;"><code>59.79% &amp;plusmn; 0.45%</code></td>
+<td style="text-align: center;"><code>11.15%</code></td>
+<td style="text-align: center;"><code>31.30% &amp;plusmn; 1.86%</code></td>
+<td style="text-align: center;"><code>36.18% &amp;plusmn; 1.27%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>stop60</code></td>
+<td style="text-align: center;"><code>61.35% &amp;plusmn; 1.84%</code></td>
+<td style="text-align: center;"><code>0.39%</code></td>
+<td style="text-align: center;"><code>31.91% &amp;plusmn; 2.88%</code></td>
+<td style="text-align: center;"><code>36.38% &amp;plusmn; 4.58%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ema60</code></td>
+<td style="text-align: center;"><code>61.74% &amp;plusmn; 2.50%</code></td>
+<td style="text-align: center;"><code>1.30%</code></td>
+<td style="text-align: center;"><code>30.89% &amp;plusmn; 0.93%</code></td>
+<td style="text-align: center;"><code>34.55% &amp;plusmn; 2.31%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>full120</code></td>
+<td style="text-align: center;"><code>56.03% &amp;plusmn; 8.80%</code></td>
+<td style="text-align: center;"><code>8.95%</code></td>
+<td style="text-align: center;"><code>33.33% &amp;plusmn; 5.47%</code></td>
+<td style="text-align: center;"><code>36.59% &amp;plusmn; 5.82%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ema120</code></td>
+<td style="text-align: center;"><code>61.35% &amp;plusmn; 3.15%</code></td>
+<td style="text-align: center;"><code>0.52%</code></td>
+<td style="text-align: center;"><code>30.08% &amp;plusmn; 2.46%</code></td>
+<td style="text-align: center;"><code>35.16% &amp;plusmn; 3.36%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>shrink120_to_ema</code></td>
+<td style="text-align: center;"><code>59.27% &amp;plusmn; 1.57%</code></td>
+<td style="text-align: center;"><code>6.74%</code></td>
+<td style="text-align: center;"><code>32.93% &amp;plusmn; 4.27%</code></td>
+<td style="text-align: center;"><code>36.38% &amp;plusmn; 4.28%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ema120_norm_matched</code></strong></td>
+<td style="text-align: center;"><strong><code>61.35% &amp;plusmn; 2.92%</code></strong></td>
+<td style="text-align: center;"><strong><code>0.52%</code></strong></td>
+<td style="text-align: center;"><strong><code>33.33% &amp;plusmn; 3.47%</code></strong></td>
+<td style="text-align: center;"><strong><code>36.79% &amp;plusmn; 4.58%</code></strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pooled paired exact McNemar (<code>n = 771</code> MBPP / <code>n = 492</code> HE):</strong>
+- <code>ema120_norm_matched</code> vs <code>ema120</code>: HE r0 <strong><code>+3.25 pp</code></strong> (<code>17</code> vs <code>1</code>, <em>p</em> = <code>0.000145</code>); HE r2 <code>+1.63 pp</code> (<code>16</code> vs <code>8</code>, <em>p</em> = <code>0.152</code>); MBPP <code>+0.00 pp</code> (<code>10</code> vs <code>10</code>, <em>p</em> = <code>1</code>).
+- <code>ema120_norm_matched</code> vs <code>full120</code>: MBPP <strong><code>+5.32 pp</code></strong> (<code>69</code> vs <code>28</code>, <em>p</em> = <code>3.80e-5</code>); HE r0 <strong><code>+0.00 pp</code></strong> (<code>11</code> vs <code>11</code>, <em>p</em> = <code>1</code>); HE r2 <strong><code>+0.20 pp</code></strong> (<code>17</code> vs <code>16</code>, <em>p</em> = <code>1</code>).
+- <code>ema120</code> vs <code>full120</code>: MBPP <code>+5.32 pp</code> (<code>73</code> vs <code>32</code>, <em>p</em> = <code>7.81e-5</code>); HE r0 <strong><code>-3.25 pp</code></strong> (<code>5</code> vs <code>21</code>, <em>p</em> = <code>0.00249</code>); HE r2 <code>-1.42 pp</code> (<code>14</code> vs <code>21</code>, <em>p</em> = <code>0.311</code>).
+- <code>ema60</code> (50% budget) vs <code>full120</code>: MBPP <code>+5.71 pp</code> (<code>79</code> vs <code>35</code>, <em>p</em> = <code>4.61e-5</code>); HE r0 <code>-2.44 pp</code> (<code>9</code> vs <code>21</code>, <em>p</em> = <code>0.0428</code>); HE r2 <code>-2.03 pp</code> (<code>14</code> vs <code>24</code>, <em>p</em> = <code>0.143</code>).
+- <code>ema120_norm_matched</code> vs <code>shrink120_to_ema</code>: MBPP <code>+2.08 pp</code> (<code>39</code> vs <code>23</code>, <em>p</em> = <code>0.0559</code>); HE r0 <code>+0.41 pp</code> (<code>12</code> vs <code>10</code>, <em>p</em> = <code>0.832</code>); HE r2 <code>+0.41 pp</code> (<code>15</code> vs <code>13</code>, <em>p</em> = <code>0.851</code>).</p>
+<hr />
+<h2 id="4-single-run-120-step-trace-qwen3-8b-30-steps">4. Single-Run <code>120</code>-Step <code>TRACE</code> &amp; <code>Qwen3-8B</code> (<code>30</code> Steps)<a class="headerlink" href="#4-single-run-120-step-trace-qwen3-8b-30-steps" title="Permanent link">&para;</a></h2>
+<h3 id="120-step-horizon-kl-004-1-run-cycle5_aggregate_2026-12-25json">120-Step Horizon (<code>KL = 0.04</code>, 1 run; <code>cycle5_aggregate_2026-12-25.json</code>)<a class="headerlink" href="#120-step-horizon-kl-004-1-run-cycle5_aggregate_2026-12-25json" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Savings:</strong> <strong><code>70.63%</code></strong> (excl. val), <strong><code>60.38%</code></strong> (incl. FP32 sweep), <strong><code>60.12%</code></strong> (incl. SNR sweep).</li>
+<li><strong>Collapse rescue on <code>MBPP</code>:</strong> <code>tats_snr</code> / <code>snr_fp32_relex30</code> (<code>T* = 75</code>) scored <strong><code>55.64%</code></strong> (<code>49.03%</code> trunc) vs collapsed <code>full120</code> <strong><code>17.12%</code></strong> (<code>96.50%</code> trunc) — <strong><code>+38.52 pp</code></strong> (<em>p</em> = <code>3.07e-23</code>).</li>
+<li><strong>Overshoot failure on <code>HumanEval</code>:</strong> <code>snr_fp32_relex30</code> dropped to <strong><code>19.51%</code></strong> (<code>HE r0</code>) / <strong><code>20.73%</code></strong> (<code>HE r2</code>) vs <code>stop30</code> <strong><code>28.66%</code></strong> / <strong><code>31.10%</code></strong> (<code>-9.15 pp</code>, <em>p</em> = <code>0.00073</code> on <code>r0</code>; <code>-10.37 pp</code>, <em>p</em> = <code>0.00049</code> on <code>r2</code>).</li>
+</ul>
+<h3 id="qwen3-8b-coding-kl-004-30-steps-1-run-cycle6_aggregate_2026-12-26json"><code>Qwen3-8B</code> Coding (<code>KL = 0.04</code>, 30 Steps, 1 run; <code>cycle6_aggregate_2026-12-26.json</code>)<a class="headerlink" href="#qwen3-8b-coding-kl-004-30-steps-1-run-cycle6_aggregate_2026-12-26json" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Fit stats (<code>252</code> tensors):</strong> FP32 <code>R^2</code> mean <strong><code>0.9914</code></strong> (<code>249/252 &gt;= 0.90</code>), EV mean <strong><code>0.8779</code></strong>; BF16 <code>R^2</code> mean <strong><code>0.9328</code></strong> (<code>191/252 &gt;= 0.90</code>), EV mean <strong><code>0.8196</code></strong>.</li>
+<li><strong>Saturated accuracy:</strong> <code>base</code> <code>78.21%</code> (<code>0.00%</code> trunc) | <code>stop15</code> <code>77.82%</code> | <code>snr_fp32_relex15</code> <code>77.82%</code> | <code>full30</code> <code>78.21%</code> (<code>HE r0</code>: <code>70.12%</code> base, <code>67.68%</code> <code>snr_fp32_relex15</code>, <code>67.07%</code> <code>full30</code>).</li>
+<li><strong>Timing trap:</strong> <code>sec_train_0_to_tcut = 660.81 s</code>, <code>sec_train_tcut_to_end = 660.41 s</code>, <code>sec_extrap_fp32 = 447.77 s</code>, <strong><code>sec_val_sweep_snr = 742.49 s</code></strong>. Net saving: <strong><code>+16.09%</code></strong> (excl. val) vs <strong><code>-40.10%</code></strong> (incl. NVMe sweep).</li>
+</ul>
+<hr />
+<h2 id="5-five-point-kl-cliff-beta-000-004">5. Five-Point KL Cliff (<code>beta = 0.00 .. 0.04</code>)<a class="headerlink" href="#5-five-point-kl-cliff-beta-000-004" title="Permanent link">&para;</a></h2>
+<p>Source: <code>cycle6_trace_kl03_2026-12-26/summary.json</code> (<code>beta = 0.03</code>, <code>seed = 20261224</code>) plus the earlier points in <code>cycle5_aggregate_2026-12-25.json</code>. Full phase table in <a href="../../guides/kl-calibration/">KL Calibration &amp; the KL Cliff</a>.</p>
+<ul>
+<li><code>stop30</code> MBPP truncation across <code>beta = 0.00, 0.01, 0.02, 0.03, 0.04</code>: <code>100.0% -&gt; 21.01% -&gt; 29.18% -&gt; 14.79% -&gt; 0.78%</code>.</li>
+<li><strong><code>beta = 0.03</code> boundary point</strong> (<code>val_stop30_trunc = 48.84%</code>; <code>196/196</code> tensors <code>R^2 &gt;= 0.90</code>; <code>bf16 ev = 0.8178 -&gt; fp32 ev = 0.9440</code>):</li>
+<li><code>stop30</code>: MBPP <code>59.92%</code> (trunc <code>14.79%</code>) / HE r0 <code>27.44%</code> / HE r2 <code>34.15%</code>.</li>
+<li><strong><code>TRACE</code> (<code>snr_fp32_relex30</code>, <code>T* = 30</code>)</strong>: MBPP <strong><code>60.70%</code></strong> (trunc <code>7.00%</code>) / HE r0 <code>26.83%</code> / HE r2 <code>33.54%</code>.</li>
+<li><code>full60</code>: MBPP <code>59.92%</code> (trunc <code>5.84%</code>) / HE r0 <code>23.78%</code> / HE r2 <code>26.83%</code>.</li>
+<li>Paired exact McNemar: <code>TRACE</code> / <code>tats_snr</code> vs <code>full60</code> HE r2 <strong><code>+6.71 pp</code></strong> (<code>12</code> vs <code>1</code>, <em>p</em> = <code>0.003418</code>); <code>full60</code> vs <code>stop30</code> hurts HE r0 <strong><code>-3.66 pp</code></strong> (<code>0</code> vs <code>6</code>, <em>p</em> = <code>0.03125</code>) and HE r2 <strong><code>-7.32 pp</code></strong> (<code>1</code> vs <code>13</code>, <em>p</em> = <code>0.001831</code>).</li>
+<li>Savings: <code>42.98%</code> (excl. validation sweep), <code>21.44%</code> (fp32 incl. val), <code>21.02%</code> (snr incl. val).</li>
+</ul>
+<hr />
+<h2 id="6-complete-qwen4-35b-a3b-568b-1270x-causal-double-dissociation">6. Complete <code>Qwen4-35B-A3B</code> (<code>56.8B</code>) <code>127.0x</code> Causal Double Dissociation<a class="headerlink" href="#6-complete-qwen4-35b-a3b-568b-1270x-causal-double-dissociation" title="Permanent link">&para;</a></h2>
+<p>Source: <code>cycle5_qwen4_s16_complete_2026-12-25/summary.json</code> (held-out <code>MBPP-val n = 43</code>, <code>HumanEval-64 n = 64</code>).</p>
+<ul>
+<li><strong>Compression:</strong> 3-layer FP32 <code>6,442,450,944 B -&gt; 50,724,864 B</code> = <strong><code>127.0x</code></strong> (<code>127.0078</code>; nominal rank-16 input-dimension <code>2048 / 16 = 128x</code>).</li>
+<li><strong>Static <code>S4</code> replication across 3 RL rounds:</strong> R1 <code>L0 = 0.71%</code>, <code>L19 = 16.57%</code>, <code>L39 = 32.24%</code> (<code>S16 = 34.58%</code>); R2 <code>0.82% / 15.36% / 30.16%</code> (<code>S16 = 32.82%</code>); R3 <code>0.81% / 15.31% / 30.94%</code> (<code>S16 = 33.68%</code>, <code>orth = 66.32%</code>).</li>
+<li><strong>Complete <code>alpha</code> curve</strong> (<code>MBPP t0 -&gt; final</code>, <code>HumanEval</code>):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;"><code>alpha</code></th>
+<th style="text-align: left;"><code>full</code></th>
+<th style="text-align: left;"><code>S16</code> (<code>0.78%</code> dims)</th>
+<th style="text-align: left;"><code>orth</code> (<code>99.2%</code> dims)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><code>1</code></td>
+<td style="text-align: left;"><code>79.1 -&gt; 86.0</code>, HE <code>98.4</code></td>
+<td style="text-align: left;"><code>83.7 -&gt; 86.0</code>, HE <code>98.4</code></td>
+<td style="text-align: left;"><code>79.1 -&gt; 86.0</code>, HE <code>98.4</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>10</code></td>
+<td style="text-align: left;"><code>81.4 -&gt; 90.7</code>, HE <code>93.8</code></td>
+<td style="text-align: left;"><code>81.4 -&gt; 86.0</code>, HE <code>93.8</code></td>
+<td style="text-align: left;"><code>79.1 -&gt; 83.7</code>, HE <code>93.8</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>50</code></td>
+<td style="text-align: left;"><code>41.9 -&gt; 41.9</code>, HE <code>3.1</code></td>
+<td style="text-align: left;"><code>72.1 -&gt; 76.7</code>, HE <code>43.8</code></td>
+<td style="text-align: left;"><code>76.7 -&gt; 86.0</code>, HE <code>79.7</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>200</code></td>
+<td style="text-align: left;"><code>0.0 -&gt; 0.0</code>, HE <code>0.0</code></td>
+<td style="text-align: left;"><code>0.0 -&gt; 0.0</code>, HE <code>0.0</code></td>
+<td style="text-align: left;"><code>14.0 -&gt; 14.0</code>, HE <code>0.0</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>alpha = 50</code> causal double dissociation:</strong></li>
+<li><code>S16</code> (<code>rel_delta</code> L39 <code>0.00119</code>) HE <code>43.8%</code> (trunc <code>56.2%</code>) vs <code>orth</code> (99.2% dims; <code>rel_delta</code> L39 <code>0.00167</code>, ~40% larger norm) HE <code>79.7%</code> (trunc <code>10.9%</code>): <strong><code>-35.9 pp</code></strong> (<code>1</code> vs <code>24</code>, <em>p</em> = <code>1.55e-6</code>).</li>
+<li><code>S16</code> vs <code>full</code> (<code>rel_delta</code> L39 <code>0.00205</code>; HE <code>3.1%</code>, trunc <code>93.8%</code>): HE <strong><code>+40.6 pp</code></strong> (<code>26</code> vs <code>0</code>, <em>p</em> = <code>2.98e-8</code>); MBPP t0 <code>+30.2 pp</code> (<code>14</code> vs <code>1</code>, <em>p</em> = <code>0.000977</code>), final <code>+34.9 pp</code> (<code>15</code> vs <code>0</code>, <em>p</em> = <code>6.10e-5</code>).</li>
+<li><code>full</code> vs <code>orth</code>: HE <strong><code>-76.6 pp</code></strong> (<code>0</code> vs <code>49</code>, <em>p</em> = <code>3.55e-15</code>); MBPP final <code>-44.2 pp</code> (<code>0</code> vs <code>19</code>, <em>p</em> = <code>3.82e-6</code>).</li>
+<li><strong>40/40-layer <code>S16</code>-native held-out evaluation (complete, ceiling-limited):</strong> <code>base 86.0% / 96.9%</code>, <code>stop3 83.7% / 96.9%</code>, <code>s16_trace_3to6 88.4% (2.3% trunc) / 100.0%</code>, <code>full6 86.0% (7.0% trunc) / 100.0%</code> (<code>n = 43</code> MBPP-val / <code>n = 64</code> HE-64; all paired <code>p = 0.5-1.0</code>, no superiority claim).</li>
+</ul>
+<h2 id="7-v030-dual-geometry-precision-attribution-moe-causal-controls">7. <code>v0.3.0</code> Dual Geometry, Precision Attribution &amp; MoE Causal Controls<a class="headerlink" href="#7-v030-dual-geometry-precision-attribution-moe-causal-controls" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Exact-FP32 iso-norm dual-geometry proof (<code>Qwen2.5-Math-1.5B</code>):</strong> at <code>r = 1.0</code>, directional Fisher curvature spans <strong><code>64,333x</code></strong> (<code>d_ema 0.303</code> vs <code>d_iso 4.71e-6</code>). <code>d_bf16_rne_err</code> (<code>cos = -0.651</code>, <code>5,104x</code> iso) collapses MBPP by <strong><code>-57.6 pp</code></strong> at <code>r = 2.0</code> (<code>1.2%</code> vs <code>58.8%</code>, <em>p</em> = <code>2.12e-43</code>), whereas <code>d_bf16_sr_err</code> (<code>cos = 0.000</code>, <code>0.6x</code> iso) stays flat at <code>58.8%</code> (<code>+0.0 pp</code>, <em>p</em> = <code>1</code>).</li>
+<li><strong>3-seed matched-budget precision attribution (<code>T = 30</code>, <code>n = 771</code> MBPP / <code>n = 492</code> HE):</strong> <code>fp32_ema30</code> leads functional risk (<code>KL = 0.103</code> vs <code>0.316</code> for <code>full60</code>; <code>NLL = 0.755</code> vs <code>1.049</code>), saving <strong><code>46.0%</code></strong> end-to-end with snapshots (<strong><code>49.3%</code></strong> zero-I/O online saving); forced <code>fp32_trace_extrap</code> trails <code>stop30</code> on all 3 seeds (<code>HE r2 -2.4 pp</code>, <em>p</em> = <code>0.0428</code>); <code>BF16-SR</code> inflates delta norm <code>2.00x</code>, lowers <code>EV</code> to <code>0.491</code>, and inverts <code>R^2</code>-only rankings (<code>ev * R^2</code> recovers <code>0.928 &gt; 0.818 &gt; 0.490</code>).</li>
+<li><strong>Norm-matched &amp; Haar-random MoE causal controls (<code>Qwen4-35B-A3B</code>, <code>alpha = 50</code>, 13/14 arms completed):</strong> at matched <code>||P_S16 Delta||_F</code>, <code>S16</code> (<code>HE 79.7%</code>) trails all three Haar-random <code>R16</code> controls (<code>100.0% / 98.4% / 98.4%</code>; <strong><code>0/37</code></strong> combined discordant wins, <em>p</em> &lt;= <code>4.88e-4</code>). At matched full norm <code>||Delta||_F</code>, <code>orth_norm_to_full</code> (<code>78.1%</code>) beats both <code>full_a50</code> (<code>62.5%</code>, <code>+15.6 pp</code>, <em>p</em> = <code>0.00635</code>) and <code>s16_norm_to_full</code> (<code>60.9%</code>, <code>+17.2 pp</code>, <em>p</em> = <code>0.00342</code>). <code>bottom16_norm_to_s16</code> timed out at cluster window close and is omitted.</li>
+<li><strong>Real wall-clock validation — online zero-I/O FP32 EMA &amp; rollout-to-wall-clock gap (single-seed <code>Qwen2.5-Math-1.5B</code>):</strong> <code>online_fp32_ema30</code> saves <strong><code>49.4%</code></strong> end-to-end wall-clock (<code>11.5s</code> / <code>0.8%</code> EMA overhead vs <code>full60 = 1530.5s</code>) with <code>62.6%</code> MBPP (<code>+4.3 pp</code>, <em>p</em> = <code>0.0614</code>), <code>29.9%</code> HE r0, <code>32.3%</code> HE r2, and <code>KL = 0.0936</code> (<strong><code>3.18x</code></strong> below <code>full60</code> <code>0.2976</code>). Serial 2-stage <code>AdaptiveGroupProbe</code> (<code>g=2-&gt;4</code>) skips <code>70.8%</code> of prompts (<code>-35.4%</code> turn-0 / <code>-36.8%</code> turn-1 rollouts) and boosts HE r2 (<code>34.8%</code> at 30 steps; <code>35.4%</code> at 45 steps), <strong>yet</strong> loses wall-clock (<code>38.0%</code> vs <code>49.4%</code>) due to a <code>+10.9 s</code> (<code>+61.5%</code>) serial launch penalty (<code>skip=8/8</code> <code>17.7 s</code> vs <code>skip=7/8</code> <code>28.6 s</code>).</li>
+</ul>
+<hr />
+<h2 id="honest-limitations-failure-modes">Honest Limitations &amp; Failure Modes<a class="headerlink" href="#honest-limitations-failure-modes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Issue</th>
+<th style="text-align: left;">Observed Evidence</th>
+<th style="text-align: left;">Practical Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>KL-free collapse</strong></td>
+<td style="text-align: left;">One <code>beta = 0.00</code> run hit <code>100.0%</code> truncation (<code>0.00%</code> <code>MBPP</code>) across <em>every</em> arm</td>
+<td style="text-align: left;">Enforce <code>beta &gt;= 0.04</code> and monitor <code>val_stop30_trunc</code>; the <code>beta = 0.03</code> boundary still shows <code>14.79%</code> stop30 truncation</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>120-step <code>HE</code> overshoot</strong></td>
+<td style="text-align: left;"><code>T* = 75</code> dropped <code>HE r0</code> by <code>-9.15 pp</code> (<em>p</em> = <code>0.00073</code>) vs <code>stop30</code></td>
+<td style="text-align: left;">Cap maximum extrapolation horizon; prefer <code>horizon_aware_prefix_ema</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>Qwen3-8B</code> saturation &amp; NVMe overhead</strong></td>
+<td style="text-align: left;">Base <code>MBPP</code> <code>78.21%</code> (<code>0%</code> trunc); NVMe sweep (<code>742.49 s</code>) &gt; remaining training (<code>660.41 s</code>) -&gt; <code>-40.10%</code> net</td>
+<td style="text-align: left;">Skip sweep on short/saturated runs or use RAM-disk checkpoints</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Theorem 6D linear-vs-concave crossover</strong></td>
+<td style="text-align: left;">Linear drift has <code>alpha_ema &lt; sqrt(v_K)</code> (<code>2/3 &lt; 0.7201</code> for <code>K=3</code>; <code>7/12 &lt; 0.6491</code> for <code>K=6</code>)</td>
+<td style="text-align: left;"><code>horizon_aware_prefix_ema</code> keeps <code>PrefixEMA</code> in the linear regime and switches to <code>NormMatchedEMA</code> in the concave regime (verified at <code>T=30/60/120</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Ceiling-limited 40-layer evaluation</strong></td>
+<td style="text-align: left;">40/40-layer <code>S16</code>-native (<code>167.8M</code> params, <code>127.0x</code> compression) held-out eval complete (<code>n = 43</code> MBPP-val / <code>n = 64</code> HE-64, all paired <code>p = 0.5-1.0</code>)</td>
+<td style="text-align: left;">No superiority claim on 40L coding eval; larger non-ceiling benchmarks are required</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Un-averaged forward <code>trace_extrap</code></strong></td>
+<td style="text-align: left;">In the 3-seed Denoise-vs-Extrap batch, <code>trace_extrap</code> scored <code>53.44%</code> (<code>-3.37 pp</code> vs <code>stop30</code>, <em>p</em> = <code>0.0038</code>)</td>
+<td style="text-align: left;">Prefer <code>horizon_aware_prefix_ema</code> / <code>streaming_prefix_ema</code> as the zero-risk default</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright 2026 Chronostesis — Apache-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

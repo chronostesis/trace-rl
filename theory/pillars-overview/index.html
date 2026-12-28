@@ -1,0 +1,1367 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Cut 42%-50% Agentic RL & RLVR rollout compute while matching or beating full training — FP32 PrefixEMA, TRACE SNR gate, BF16 deadzone audit, and 128x S16 MoE subspace adapters.">
+      
+      
+      
+        <link rel="canonical" href="https://chronostesis.github.io/trace-rl/theory/pillars-overview/">
+      
+      
+        <link rel="prev" href="../../guides/moe-subspace/">
+      
+      
+        <link rel="next" href="../../benchmarks/results-and-limitations/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Pillars 5-7 Overview - TRACE-RL</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#theory-overview-spectral-capacity-pillars-57" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="TRACE-RL" class="md-header__button md-logo" aria-label="TRACE-RL" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            TRACE-RL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Pillars 5-7 Overview
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/chronostesis/trace-rl" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    chronostesis/trace-rl
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/when-to-use-what/" class="md-tabs__link">
+          
+  
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+  Theory
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../benchmarks/results-and-limitations/" class="md-tabs__link">
+          
+  
+  
+  Benchmarks
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="TRACE-RL" class="md-nav__button md-logo" aria-label="TRACE-RL" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    TRACE-RL
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/chronostesis/trace-rl" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    chronostesis/trace-rl
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/when-to-use-what/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When to Use What
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/kl-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    KL Calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/memory-and-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory & Systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/moe-subspace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MoE Subspace (S16)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Theory
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pillars 5-7 Overview
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pillars 5-7 Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#spectral-capacity-direction-bounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spectral Capacity &amp; Direction Bounds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pillar-5-bf16-polar-zero-filter-pillar5_verified" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pillar 5: BF16 Polar-Zero Filter (PILLAR5_VERIFIED)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pillar-6-kl-cliff-snr-gate-tats-prefix-ema-pillar6_verified" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pillar 6: KL Cliff, SNR Gate, TATS &amp; Prefix EMA (PILLAR6_VERIFIED)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pillar 6: KL Cliff, SNR Gate, TATS &amp; Prefix EMA (PILLAR6_VERIFIED)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#theorem-6a-kl-cliff" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Theorem 6A — KL Cliff
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#theorem-6b-snr-gated-rank-1-extrapolation-n_mc-2000" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Theorem 6B — SNR-Gated Rank-1 Extrapolation (n_mc = 2000)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#theorem-6c-tats-variance-reduction-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Theorem 6C — TATS Variance-Reduction Identity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#theorem-6d-prefix-ema-biasvariance-concavity-crossover-20000-trials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Theorem 6D — Prefix EMA Bias–Variance &amp; Concavity Crossover (20,000 trials)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pillar-7-moe-subspace-concentration-pillar7_verified" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pillar 7: MoE Subspace Concentration (PILLAR7_VERIFIED)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Benchmarks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/results-and-limitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results & Honest Limitations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#spectral-capacity-direction-bounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spectral Capacity &amp; Direction Bounds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pillar-5-bf16-polar-zero-filter-pillar5_verified" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pillar 5: BF16 Polar-Zero Filter (PILLAR5_VERIFIED)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pillar-6-kl-cliff-snr-gate-tats-prefix-ema-pillar6_verified" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pillar 6: KL Cliff, SNR Gate, TATS &amp; Prefix EMA (PILLAR6_VERIFIED)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pillar 6: KL Cliff, SNR Gate, TATS &amp; Prefix EMA (PILLAR6_VERIFIED)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#theorem-6a-kl-cliff" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Theorem 6A — KL Cliff
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#theorem-6b-snr-gated-rank-1-extrapolation-n_mc-2000" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Theorem 6B — SNR-Gated Rank-1 Extrapolation (n_mc = 2000)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#theorem-6c-tats-variance-reduction-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Theorem 6C — TATS Variance-Reduction Identity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#theorem-6d-prefix-ema-biasvariance-concavity-crossover-20000-trials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Theorem 6D — Prefix EMA Bias–Variance &amp; Concavity Crossover (20,000 trials)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pillar-7-moe-subspace-concentration-pillar7_verified" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pillar 7: MoE Subspace Concentration (PILLAR7_VERIFIED)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="theory-overview-spectral-capacity-pillars-57">Theory Overview: Spectral Capacity &amp; Pillars 5–7<a class="headerlink" href="#theory-overview-spectral-capacity-pillars-57" title="Permanent link">&para;</a></h1>
+<p>Every core feature in <code>trace-rl</code> is backed by closed-form theory verified numerically on CPU (see <a href="https://github.com/chronostesis/trace-rl/blob/main/benchmarks/reproduce/verify_all_theory_cpu.py"><code>benchmarks/reproduce/verify_all_theory_cpu.py</code></a>).</p>
+<hr />
+<h2 id="spectral-capacity-direction-bounds">Spectral Capacity &amp; Direction Bounds<a class="headerlink" href="#spectral-capacity-direction-bounds" title="Permanent link">&para;</a></h2>
+<p>From <code>direction_bound_spectral_2026-12-23.json</code> (<code>196</code> tensors, <code>d = 1,310,195,712</code>, <code>N = 24</code> samples):</p>
+<ul>
+<li>Normalized spectral invariant: <code>A_u_normalized = 2.9945e-11</code> (<strong><code>0.03923&amp;times;</code></strong> isotropic <code>1/d = 7.6324e-10</code>).</li>
+<li>Effective dimension: <code>d_eff(Q_u) = 283,920,572</code> (<strong><code>21.67%</code></strong> of <code>d</code>).</li>
+<li>Fourth-order ratio: <code>B_u / A_u = 1.0384e-10</code> (sub-leading concentration holds).</li>
+<li>Measured OLS directional correlation: <code>|cos| = 3.6392e-6</code> vs Gaussian null <code>p95 = 9.4983e-6</code> (<code>pass_null_gate = false</code>).</li>
+<li>Sample complexity (exact normalized <code>Q_u</code>, <code>fs = 1.0</code>): reaching <code>|cos| = 0.01</code> requires <strong><code>3,340,601</code></strong> samples; reaching <code>|cos| = 0.1</code> requires <strong><code>345,939,920</code></strong> samples. With <code>fs = ols</code>, <code>|cos| = 0.01</code> requires <strong><code>173,728,036</code></strong> samples.</li>
+</ul>
+<p align="center">
+  <img src="../assets/fig2_capacity.png" alt="Spectral Capacity and Direction Bounds" width="100%">
+</p>
+
+<p><em>(Audit note: legacy unnormalized scripts missed one factor of <code>1/||u||^2 = 1/10.1103</code>, which overestimated <code>A_u</code> by <code>10.11&amp;times;</code>. <code>trace-rl</code> uses the exact normalized invariant.)</em></p>
+<hr />
+<h2 id="pillar-5-bf16-polar-zero-filter-pillar5_verified">Pillar 5: BF16 Polar-Zero Filter (<code>PILLAR5_VERIFIED</code>)<a class="headerlink" href="#pillar-5-bf16-polar-zero-filter-pillar5_verified" title="Permanent link">&para;</a></h2>
+<p>From <code>verify_pillar5_2026-12-25.json</code> (<code>alpha_mid = 0.00390625</code>, <code>c_bar_harm = 0.721348</code>):</p>
+<ul>
+<li>Continuous vs Monte Carlo max absolute errors across <code>rho in [0.05, 16.0]</code>:</li>
+<li><code>frac0</code>: <strong><code>0.001102</code></strong></li>
+<li><code>Es</code> (surviving squared weight energy fraction): <strong><code>0.000426</code></strong></li>
+<li><code>dAu</code> (normalized <code>d * A_u</code>): <strong><code>0.002402</code></strong></li>
+<li>Asymptotic scaling checks at <code>rho = 0.05</code>:</li>
+<li>Cubic <code>Es</code> asymptotic ratio: <strong><code>0.99701</code></strong></li>
+<li>Quadratic <code>dAu</code> asymptotic ratio: <strong><code>0.99717</code></strong></li>
+<li>Polar-zero threshold (exact in BF16 across the entire sweep):</li>
+<li><code>bf16_max_frac_lt_025_ulp = 0.0</code></li>
+<li><code>bf16_min_frac_ge_045_ulp = 1.0</code></li>
+</ul>
+<p><strong>Theorem 5B (Coding EV Gap &amp; MoE Subspace Loss):</strong></p>
+<ul>
+<li>Across all 7 coding RLVR runs, FP32 explained variance sits at <strong><code>0.9328–0.9487</code></strong>, whereas BF16 drops to <strong><code>0.8078–0.8219</code></strong> — a consistent <strong><code>0.1222–0.1299</code></strong> gap (<code>implied_gamma = 0.1493–0.1596</code>).</li>
+<li>On <code>Qwen4-35B-A3B</code> Round 3, <code>L39</code> drops from <code>0.28643</code> (FP32) to <code>0.16114</code> (BF16) (<code>implied_gamma = 0.7871</code>); <code>L19</code> drops from <code>0.15289</code> to <code>0.13357</code> (<code>implied_gamma = 0.1467</code>).</li>
+</ul>
+<p><strong>Real-Model Point (<code>Qwen3-8B</code> Official Audit):</strong> <code>rel_d = 0.001122</code>, <code>rho = 0.3982</code>, <code>frac0 = 0.8904</code>, <code>Es = 0.001242</code>, <code>dAu = 0.02702</code> (<code>bf16_ulp_buckets</code>: <code>0.0%</code> below <code>0.25 ULP</code>, <code>100.0%</code> at <code>&gt;= 0.45 ULP</code>).</p>
+<hr />
+<h2 id="pillar-6-kl-cliff-snr-gate-tats-prefix-ema-pillar6_verified">Pillar 6: KL Cliff, SNR Gate, TATS &amp; Prefix EMA (<code>PILLAR6_VERIFIED</code>)<a class="headerlink" href="#pillar-6-kl-cliff-snr-gate-tats-prefix-ema-pillar6_verified" title="Permanent link">&para;</a></h2>
+<p>From <code>verify_pillar6_2026-12-25.json</code>:</p>
+<h3 id="theorem-6a-kl-cliff">Theorem 6A — KL Cliff<a class="headerlink" href="#theorem-6a-kl-cliff" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Power-law fit: <code>a_fit = 0.00646</code>, <code>b_fit = 1.3578</code>, <strong><code>beta_crit = 0.00475</code></strong>, <code>MSE = 0.010819</code>.</li>
+<li>Observed <code>(beta, MBPP trunc)</code>: <code>(0.01, 0.2101)</code>, <code>(0.02, 0.2918)</code>, <code>(0.04, 0.0078)</code>.</li>
+<li>Long-horizon caveat: <code>full120_trunc_kl04 = 0.965</code>.</li>
+</ul>
+<h3 id="theorem-6b-snr-gated-rank-1-extrapolation-n_mc-2000">Theorem 6B — SNR-Gated Rank-1 Extrapolation (<code>n_mc = 2000</code>)<a class="headerlink" href="#theorem-6b-snr-gated-rank-1-extrapolation-n_mc-2000" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Normalized MSE (relative to <code>stop = 1.0</code>):</li>
+<li>Ungated BF16: <strong><code>2.4929</code></strong></li>
+<li>Ungated FP32: <strong><code>1.7535</code></strong></li>
+<li><strong>Gated FP32:</strong> <strong><code>1.4981</code></strong></li>
+<li>Mean explained variance / <code>R^2</code>: FP32 <strong><code>0.9244 / 0.9835</code></strong> vs BF16 <strong><code>0.8436 / 0.9720</code></strong>.</li>
+</ul>
+<h3 id="theorem-6c-tats-variance-reduction-identity">Theorem 6C — TATS Variance-Reduction Identity<a class="headerlink" href="#theorem-6c-tats-variance-reduction-identity" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Maximum algebraic identity error across 6 runs: <strong><code>3.47e-17</code></strong>.</li>
+<li>3-seed <code>KL=0.04</code> <code>HumanEval r2</code> standard deviation dropped from <strong><code>0.05114</code></strong> (static) to <strong><code>0.03069</code></strong> (TATS) — a <strong><code>39.98%</code></strong> reduction.</li>
+</ul>
+<h3 id="theorem-6d-prefix-ema-biasvariance-concavity-crossover-20000-trials">Theorem 6D — Prefix EMA Bias–Variance &amp; Concavity Crossover (<code>20,000</code> trials)<a class="headerlink" href="#theorem-6d-prefix-ema-biasvariance-concavity-crossover-20000-trials" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Variance reduction factors</strong> (analytic vs MC max rel err <strong><code>0.00583</code></strong> across all checks, <code>all_checks_passed = true</code>):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;"><code>K</code> (snapshots)</th>
+<th style="text-align: center;"><code>v_K</code> (analytic)</th>
+<th style="text-align: center;">Orthogonal Variance Cut</th>
+<th style="text-align: center;">Linear <code>alpha_ema</code> = <code>(K+1)/(2K)</code></th>
+<th style="text-align: center;">Threshold <code>sqrt(v_K)</code></th>
+<th style="text-align: center;">Linear-Drift Variance Ratio</th>
+<th style="text-align: center;">Concavity Crossover <code>tau* = gamma*T</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong><code>K = 3</code></strong></td>
+<td style="text-align: center;"><code>0.518519</code></td>
+<td style="text-align: center;"><strong><code>48.15%</code></strong></td>
+<td style="text-align: center;"><code>0.666667</code> (<code>2/3</code>)</td>
+<td style="text-align: center;"><code>0.720082</code></td>
+<td style="text-align: center;"><code>1.166667</code></td>
+<td style="text-align: center;"><strong><code>0.728171</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong><code>K = 6</code></strong></td>
+<td style="text-align: center;"><code>0.421296</code></td>
+<td style="text-align: center;"><strong><code>57.87%</code></strong></td>
+<td style="text-align: center;"><code>0.583333</code> (<code>7/12</code>)</td>
+<td style="text-align: center;"><code>0.649073</code></td>
+<td style="text-align: center;"><code>1.238095</code></td>
+<td style="text-align: center;"><strong><code>0.820741</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong><code>K = 100</code></strong></td>
+<td style="text-align: center;"><code>0.338350</code></td>
+<td style="text-align: center;"><strong><code>66.17%</code></strong></td>
+<td style="text-align: center;"><code>0.505000</code></td>
+<td style="text-align: center;"><code>0.581679</code></td>
+<td style="text-align: center;"><code>1.326733</code></td>
+<td style="text-align: center;"><strong><code>0.933520</code></strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Empirical linear-drift geometry check</strong> (3-seed EMA mechanism study, <code>cycle6_aggregate_2026-12-26.json</code>):</li>
+<li>Measured 3-point <code>alpha_ema</code>: <strong><code>0.668 &amp;plusmn; 0.005</code></strong> (vs theoretical <code>2/3 = 0.6667</code>, deviation <code>+0.000885</code>).</li>
+<li>Measured 6-point <code>alpha_ema6</code>: <strong><code>0.584 &amp;plusmn; 0.003</code></strong> (vs theoretical <code>7/12 = 0.5833</code>, deviation <code>+0.001080</code>).</li>
+<li>Measured <code>T_ema = 20.0265 &amp;plusmn; 0.1489</code>, <code>cos(d30, dema3) = 0.7065 &amp;plusmn; 0.0041</code>.</li>
+<li><strong>Important crossover:</strong> For <code>K &gt;= 2</code>, linear-drift variance ratio <code>2(2K+1)/(3(K+1))</code> lies strictly in <code>(1, 4/3)</code>. EMA <em>strictly beats</em> optimal radial shrinkage once orthogonal noise risk ratio <code>lambda_perp</code> is low enough (verified with <strong>0 mismatches</strong> across <strong>3,000 grid points</strong>) or once trajectory concavity crosses <code>tau*</code>.</li>
+<li><strong>Unified Horizon Law (3 seeds at <code>T = 30 / 60 / 120</code>, <code>n = 771</code> MBPP / <code>n = 492</code> HE):</strong> <code>_theorem_6d_diagnostics</code> now emits <code>recommended_operator</code> (<code>"prefix_ema"</code> for linear, <code>"norm_matched_ema"</code> for concave). Measured regimes: <code>T=30</code> <code>alpha = 0.668 &amp;plusmn; 0.005</code> (linear → <code>PrefixEMA</code>); <code>T=60</code> <code>alpha = 0.765 &amp;plusmn; 0.013 &gt; 0.728</code> and <code>T=120</code> <code>alpha = 0.750 &amp;plusmn; 0.014 &gt; 0.728</code> (concave → at <code>T=120</code>, <code>NormMatchedEMA</code> beats raw <code>ema120</code> HE r0 <strong><code>+3.25 pp</code></strong> (<code>17/1</code>, <em>p</em> = <code>0.000145</code>) and rescues <code>full120</code> MBPP <strong><code>+5.32 pp</code></strong> (<code>69/28</code>, <em>p</em> = <code>3.80e-5</code>) with zero OOD tax).</li>
+</ul>
+<hr />
+<h2 id="pillar-7-moe-subspace-concentration-pillar7_verified">Pillar 7: MoE Subspace Concentration (<code>PILLAR7_VERIFIED</code>)<a class="headerlink" href="#pillar-7-moe-subspace-concentration-pillar7_verified" title="Permanent link">&para;</a></h2>
+<p>From <code>verify_pillar7_2026-12-25.json</code>, anisotropy alone reproduces the layerwise concentration hierarchy seen in <code>Qwen4-35B-A3B</code>:</p>
+<ul>
+<li><code>L0_low_aniso</code> (<code>spike_ratio = 1.5</code>): Round-3 expert <code>S4 = 0.11667</code> (<code>7.5&amp;times;</code> random), router <code>S4 = 0.15448</code>.</li>
+<li><code>L19_mid_aniso</code> (<code>spike_ratio = 8.0</code>): Round-3 expert <code>S4 = 0.78125</code> (<code>50.0&amp;times;</code> random), router <code>S4 = 0.79008</code>.</li>
+<li><code>L39_high_aniso</code> (<code>spike_ratio = 20.0</code>): Round-3 expert <code>S4 = 0.93360</code> (<code>59.8&amp;times;</code> random), router <code>S4 = 0.92021</code>.</li>
+<li>In all three regimes, the router <code>S4</code> alignment surpassed the static baseline (<code>router_surpassed_static = true</code>).</li>
+</ul>
+<p>The complete <code>Qwen4-35B-A3B</code> (<code>56.8B</code>) <code>127.0x</code> causal double dissociation and norm-matched controls are reported in the <a href="../../guides/moe-subspace/">MoE Subspace (<code>S16</code>) Guide</a>: at <code>alpha = 50</code>, <code>S16</code> (<code>0.78%</code> dims) scores HE <code>43.8%</code> vs <code>orth</code> (<code>99.2%</code> dims) <code>79.7%</code> (<code>p = 1.55e-6</code>) and vs <code>full</code> <code>3.1%</code> (<code>+40.6 pp</code>, <code>p = 2.98e-8</code>), while 40/40-layer <code>S16</code>-native held-out eval is complete and ceiling-limited (<code>p = 0.5-1.0</code>).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright 2026 Chronostesis — Apache-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
