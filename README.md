@@ -16,6 +16,10 @@
 <br>
 
 <p align="center">
+  <img src="assets/github_cover.png" alt="TRACE-RL: -46%-50% Agentic RL Cost with FP32 EMA, Dual Geometry, and 127x MoE S16" width="100%">
+</p>
+
+<p align="center">
   <img src="assets/trace_savings_demo.gif" alt="Animated RLVR compute-savings race: TRACE saves 42.4% rollout compute and PrefixEMA saves 50.0% steps while matching or beating full training" width="100%">
 </p>
 
@@ -29,14 +33,26 @@
 
 ---
 
-## What's New in `v0.2.0` — Unified Horizon Law & Complete `127.0×` MoE Dissociation
+## What's New in `v0.3.0` — Zero-I/O Online EMA, Adaptive Probing, FP32 Dual Geometry & MoE Causal Controls
 
-- **Unified Horizon Law (Theorem 6D, 3 seeds each, `T = 30 / 60 / 120`, `n = 771` MBPP / `n = 492` HE).**
-  - `T=30` linear (`alpha = 0.668 ± 0.005`): **`PrefixEMA`** wins (`+2.85 pp` vs `stop30` on HE r2, `p = 0.029`; `+3.46 pp` vs `norm_matched` on HE r2, `p = 0.0015`).
-  - `T=60` concave (`alpha = 0.765 ± 0.013 > 0.728`): `ema60 - full60` HE r2 `+3.86 pp` (`p = 0.00055`); pure variance cut (`+3.25 pp`, `p = 0.0025`) ties pure pullback (`+3.25 pp`, `p = 0.0015`, `p = 1`).
-  - `T=120` long concave (`alpha = 0.750 ± 0.014 > 0.728`): **`NormMatchedEMA` eliminates the pullback tax** — beats raw `ema120` HE r0 **`+3.25 pp (17/1, p = 0.000145)`**, rescues `full120` MBPP **`+5.32 pp (69/28, p = 3.80e-5)`** (truncation `8.95% -> 0.52%`, std `8.80% -> 2.92%`), with **zero OOD tax** (`HE r0 +0.00 pp, p = 1`; `HE r2 +0.20 pp, p = 1`).
-- **5-point KL cliff (`beta in {0.00, 0.01, 0.02, 0.03, 0.04}`):** added `beta = 0.03` (`14.79%` truncation, `TRACE` `60.70%` MBPP, `+6.71 pp` HE r2 vs `full60`, `p = 0.0034`).
-- **Complete `Qwen4-35B-A3B` (`56.8B`) `127.0×` causal double dissociation (`alpha = 50`):** `S16` (`0.78%` dims) HE `43.8%` vs `orth` (`99.2%` dims) `79.7%` (`p = 1.55e-6`), vs `full` `3.1%` (`+40.6 pp`, `p = 2.98e-8`); `full_vs_orth` HE `-76.6 pp` (`p = 3.55e-15`). The 40/40-layer `S16`-native run (`167.8M` params, `127.0×` compression) completed 6/6 RLVR rounds; its final held-out evaluation is queued.
+- **New zero-overhead cost-control primitives (`30/30` unit tests passing):**
+  - `OnlineHorizonEMA` — zero-disk-I/O streaming FP32 prefix-EMA accumulator with automatic Theorem 6D `sqrt(v_K)` operator selection (`prefix_ema` vs `norm_matched_ema`).
+  - `AdaptiveGroupProbe` — two-stage GRPO rollout controller (`g_probe -> g_full`) that skips zero-variance prompts early and tracks cumulative rollout savings.
+
+```python
+from trace_rl import AdaptiveGroupProbe, OnlineHorizonEMA
+
+ema = OnlineHorizonEMA([10, 20, 30])          # zero disk I/O during training
+probe = AdaptiveGroupProbe(g_probe=2, g_full=4)  # skip zero-variance prompts early
+expand_idx = probe.select_expand_indices(stage1_rewards)
+selected, info = ema.finalize_horizon_aware(base_state, stop30_state, mode="auto")
+```
+
+- **Direct Real-LLM Exact-FP32 Dual Geometry Iso-Norm Proof (`Qwen2.5-Math-1.5B`):** at unit radius `r = 1.0`, directional Fisher curvature spans **`64,333×`** (`d_ema = 0.303` vs `d_iso = 4.71e-6`). `d_bf16_rne_err` aligns against the RLVR update (`cos = -0.651`, `5,104×` isotropic) and collapses MBPP by **`-57.6 pp`** at `r = 2.0` (`1.2%` vs `58.8%`, `p = 2.12e-43`), whereas stochastic rounding error `d_bf16_sr_err` is orthogonal unbiased noise (`cos = 0.000`, `0.6×` isotropic, `+0.0 pp` at `r = 2.0`, `p = 1`).
+- **3-Seed Matched-Budget Precision Attribution & Complete Cost Ledger (`T = 30`, `n = 771` MBPP / `n = 492` HE):** `fp32_ema30` leads functional risk (`KL = 0.103` vs `0.316` for `full60`; `NLL = 0.755` vs `1.049`), saving **`46.0%`** end-to-end with snapshots (**`49.3%`** zero-I/O online saving); forced `fp32_trace_extrap` trails `stop30` on all 3 seeds (`HE r2 -2.4 pp`, `p = 0.0428`); `BF16-SR` inflates delta norm `2.00×` while dropping `EV` to `0.491` and inverting `R²`-only rankings (`ev · R²` restores `0.928 > 0.818 > 0.490`).
+- **56.8B `Qwen4-35B-A3B` Norm-Matched MoE Causal Controls (`alpha = 50`, 13/14 arms completed):** at matched `||P_S16 Δ||_F`, `S16` (`HE 79.7%`) trails all three independent Haar-random `R16` bases (`100.0% / 98.4% / 98.4%`; **`0/37`** combined discordant wins, `p <= 4.88e-4`); at matched `||Δ||_F`, `orth_norm_to_full` (`78.1%`) outperforms both `full_a50` (`62.5%`, `+15.6 pp`, `p = 0.00635`) and `s16_norm_to_full` (`60.9%`, `+17.2 pp`, `p = 0.00342`).
+- **Real Wall-Clock Validation — Online Zero-I/O EMA & the Rollout-to-Wall-Clock Gap (single-seed `Qwen2.5-Math-1.5B`):** `OnlineHorizonEMA` saves **`49.4%`** end-to-end wall-clock (`0.8%` EMA overhead, `62.6%` MBPP `+4.3 pp` vs `full60`, **`3.18×` lower KL** `0.0936` vs `0.2976`). Serial 2-stage `AdaptiveGroupProbe` (`g=2→4`) skips **`70.8%`** of prompts (`-35.4%` turn-0 / `-36.8%` turn-1 rollouts) and lifts `HE r2` to `34.8%` (`35.4%` at 45 steps), **but** incurs a **`+10.9 s (+61.5%)`** launch penalty (`17.7 s` at `skip=8/8` → `28.6 s` at `skip=7/8`), cutting saving to `38.0%` in latency-bound synchronous PyTorch — pair with continuous batching (vLLM/SGLang) or compute-bound larger models.
+- **Completed 40/40-layer `S16`-native held-out evaluation** (`n = 43` MBPP val / `n = 64` HE-64, ceiling-limited, all paired `p = 0.5–1.0`, no superiority claim): `base 86.0% / 96.9%`, `stop3 83.7% / 96.9%`, `s16_trace_3to6 88.4% (2.3% trunc) / 100.0%`, `full6 86.0% (7.0% trunc) / 100.0%`.
 
 ---
 
@@ -63,7 +79,7 @@ Every number below is read verbatim from verified experiment JSONs. We report bo
 | **3-seed Collapse Rescue** (`KL=0.04`, 60 steps, Denoise vs Extrap) | `full60`: **22.70% &plusmn; 31.56%** `MBPP` (**62.00%** trunc; 2/3 collapsed) | **`EMA-30`** / **`EMA-60`** (zero extra steps) | `EMA-30`: **59.66% &plusmn; 2.38%** `MBPP` (**3.76%** trunc; **+2.85 pp** vs `stop30`, *p* = 0.0062)<br>`EMA-60`: **50.97% &plusmn; 10.46%** `MBPP` (**19.07%** trunc; **+28.27 pp** vs `full60`, *p* = 1.9e-53) | On `EMA-60`, `HE r2` dipped **&minus;3.46 pp** (*p* = 0.0076) across the 3 seeds; a separate 3-seed `T=60` dissection shows `ema60 - full60` HE r2 **+3.86 pp** (*p* = 0.00055) |
 | **120-step Long Horizon** (`KL=0.04`, 1 run) | `full120`: **17.12%** `MBPP` (**96.50%** trunc) | **TRACE** (stop at 30, `T*=75` selected) | **70.63%** saved (excl. val) / **60.12%** saved (incl. SNR sweep)<br>`MBPP`: **55.64%** (**+38.52 pp** vs `full120`, *p* = 3.1e-23) | **Negative side result:** `HE r0` dropped **&minus;9.15 pp** vs `stop30` (*p* = 0.0007) due to overshoot at `T*=75` |
 | **30-step `Qwen3-8B` Coding** (`KL=0.04`, 1 run) | `full30`: **78.21%** `MBPP` (`0.00%` trunc) | **TRACE** (stop at 15, FP32 SNR extrap) | **16.09%** saved (excl. val) / **&minus;40.10%** (incl. NVMe val sweep)<br>`MBPP`: **77.82%** (within &minus;0.39 pp, *p* = 1.0) | **Saturated regime:** base was already `78.21%` (`0.00%` trunc); NVMe sweep (`742.5s`) exceeded remaining training (`660.4s`) |
-| **MoE Subspace** (`Qwen4-35B-A3B`, `56.8B`, `H=2048`) | Full expert matrix (`H=2048`, `536.9M` params/layer) | **`S16NativeExperts`** (rank-16 Gram basis) | **`127.0&times;` measured** 3-layer FP32 compression (`6,442,450,944 B &rarr; 50,724,864 B`; nominal `2048 &rarr; 16`)<br>Complete `&alpha;=50` causal double dissociation: `S16` HE **43.8%** vs `orth` **79.7%** (`p = 1.55e-6`), vs `full` **3.1%** (`+40.6 pp`, `p = 2.98e-8`)<br>`S4` captures **28.64%** (L39, **146.65&times;** random) of FP32 deltas | 40/40-layer `S16`-native (`167.8M` params, `127.0&times;` compression) completed 6/6 RLVR rounds; final held-out eval queued |
+| **MoE Subspace** (`Qwen4-35B-A3B`, `56.8B`, `H=2048`) | Full expert matrix (`H=2048`, `536.9M` params/layer) | **`S16NativeExperts`** (rank-16 Gram basis) | **`127.0&times;` measured** 3-layer FP32 compression (`6,442,450,944 B &rarr; 50,724,864 B`; nominal `2048 &rarr; 16`)<br>Complete `&alpha;=50` causal double dissociation: `S16` HE **43.8%** vs `orth` **79.7%** (`p = 1.55e-6`), vs `full` **3.1%** (`+40.6 pp`, `p = 2.98e-8`)<br>`S4` captures **28.64%** (L39, **146.65&times;** random) of FP32 deltas | 40/40-layer `S16`-native (`167.8M` params, `127.0&times;` compression) held-out eval complete (ceiling-limited, `p = 0.5–1.0`): `s16_trace_3to6` `88.4% / 100.0%` vs `full6` `86.0% / 100.0%` |
 | **Streaming `PrefixEMA` Memory** | Store all `K` checkpoints / global delta dict | `streaming_prefix_ema` (`float64` accumulator) | **O(1)** extra global delta dict allocation | Constant memory footprint over target 2D weight keys |
 
 > See [Results & Honest Limitations](docs/benchmarks/results-and-limitations.md) for full per-seed breakdowns, McNemar exact tests, KL phase curves, and honest failure modes.
@@ -152,7 +168,7 @@ For custom loops with step-level FP32 tracking and snapshots, use `trace_rl.inte
 
 ## 3-Line MoE `S16` `127.0×` Compression
 
-Replace high-dimensional MoE expert updates (`H=2048`) with a frozen static Gram subspace basis (`rank=16`, **128&times;** nominal input-dimension compression; **127.0&times;** measured 3-layer FP32 compression). At `alpha = 50`, the complete causal ablation shows the double dissociation: `S16` (`0.78%` dims) scores HE **43.8%** vs `orth` (`99.2%` dims) **79.7%** (`p = 1.55e-6`) and vs `full` **3.1%** (`+40.6 pp`, `p = 2.98e-8`). A 40/40-layer `S16`-native run (`167.8M` params, `127.0×` compression) completed 6/6 RLVR rounds; its final held-out evaluation is queued.
+Replace high-dimensional MoE expert updates (`H=2048`) with a frozen static Gram subspace basis (`rank=16`, **128&times;** nominal input-dimension compression; **127.0&times;** measured 3-layer FP32 compression). At `alpha = 50`, the complete causal ablation shows the double dissociation: `S16` (`0.78%` dims) scores HE **43.8%** vs `orth` (`99.2%` dims) **79.7%** (`p = 1.55e-6`) and vs `full` **3.1%** (`+40.6 pp`, `p = 2.98e-8`). A 40/40-layer `S16`-native run (`167.8M` params, `127.0×` compression) completed 6/6 RLVR rounds and held-out evaluation (ceiling-limited, `p = 0.5–1.0`): `s16_trace_3to6` `88.4% / 100.0%` vs `full6` `86.0% / 100.0%`.
 
 ```python
 from trace_rl.core.moe_s16 import compute_moe_gram_basis, S16NativeExperts, wrap_moe_layers_s16
@@ -187,7 +203,7 @@ flowchart TD
 | Dense RLVR with checkpoints `{t1..tK}`, unstable tail | `horizon_aware_prefix_ema` / `streaming_prefix_ema` | Cuts perp variance by **48.15%–66.17%**; rescued **2/3** collapsed `full60` runs; at `T=120`, `NormMatchedEMA` adds HE r0 **+3.25 pp** (`17/1`, `p = 0.000145`) and rescues `full120` MBPP **+5.32 pp** (`p = 3.80e-5`) with zero OOD tax | `T=30` linear regime favors `PrefixEMA` over norm-matched (`+3.46 pp` HE r2, `p = 0.0015`) |
 | Dense RLVR wanting fewer training steps (moderate KL `>= 0.04`) | `Rank1SNRExtrapolator` + `LengthGuardSelector` | **26.10%–42.41%** wall-clock savings (60-step) | Avoid BF16-only trajectories; cap horizon to avoid `HE` overshoot (`T*=75` dropped `HE r0` &minus;9.15 pp) |
 | Weak / zero KL (`beta <= 0.02`) | **Stop & Calibrate KL** | Prevents truncation cliff (`100%` trunc at `beta=0.0`) | `beta = 0.03` boundary: `14.79%` trunc, `TRACE` `60.70%` MBPP (`+6.71 pp` HE r2 vs `full60`, `p = 0.0034`); default to `beta >= 0.04` |
-| Large sparse MoE (`E >= 64`, anisotropic Gram spectrum) | `compute_moe_gram_basis` + `S16NativeExperts` | **127.0&times;** measured FP32 compression on `H=2048`; complete `&alpha;=50` causal double dissociation (`S16` HE **43.8%** vs `orth` **79.7%**, `p = 1.55e-6`) | 40/40-layer `S16`-native (`167.8M` params) completed 6/6 RLVR rounds; final held-out eval queued |
+| Large sparse MoE (`E >= 64`, anisotropic Gram spectrum) | `compute_moe_gram_basis` + `S16NativeExperts` | **127.0&times;** measured FP32 compression on `H=2048`; complete `&alpha;=50` causal double dissociation (`S16` HE **43.8%** vs `orth` **79.7%**, `p = 1.55e-6`) | Norm-matched 3&times;Haar-random `R16` controls beat `S16` (`0/37`, `p <= 4.88e-4`); 40/40-layer eval is ceiling-limited (`p = 0.5–1.0`) |
 | Auditing whether small RL updates survive precision | `audit_bf16_deadzone` | Quantifies polar-zero fraction & energy loss | `89%` zeroed deltas is normal in BF16; track FP32 master weights |
 
 Deep dive: [When to Use What Guide](docs/guides/when-to-use-what.md).
@@ -200,6 +216,8 @@ Deep dive: [When to Use What Guide](docs/guides/when-to-use-what.md).
 | :---: | :---: |
 | <img src="assets/fig2_capacity.png" alt="Spectral Capacity & Direction Bounds" width="100%"><br><sub><b>Fig 2.</b> Normalized spectral invariants &amp; `d_eff(Q)` (21.67% of `d`), showing why raw RL gradients require ~3.34M samples for <code>&#124;cos&#124;=0.01</code>.</sub> | <img src="assets/fig3_bf16_filter.png" alt="BF16 Polar-Zero Filter" width="100%"><br><sub><b>Fig 3.</b> BF16 polar-zero filter law (Pillar 5): 89.04% zeroed coordinates and 99.88% energy removed on `Qwen3-8B` (0% below 0.25 ULP).</sub> |
 | <img src="assets/fig4_trace_kl_ema.png" alt="TRACE, KL Cliff, and Prefix EMA" width="100%"><br><sub><b>Fig 4.</b> KL phase cliff, gated rank-1 SNR extrapolation, and Prefix EMA variance reduction &amp; linear-vs-concave crossover (Pillar 6).</sub> | <img src="assets/fig5_moe_subspace.png" alt="MoE Subspace Concentration and 127x Causal Double Dissociation" width="100%"><br><sub><b>Fig 5.</b> Refreshed pure-Arial `Qwen4-35B-A3B` MoE figure: replicated `S4` concentration, router co-alignment, and the complete `127.0&times;` causal double dissociation (`S16` vs `orth` vs `full`).</sub> |
+| <img src="assets/fig2_dual_geom_isonorm.png" alt="Real-LLM Exact-FP32 Dual Geometry Iso-Norm Proof" width="100%"><br><sub><b>Fig 2b.</b> Real-LLM exact-FP32 iso-norm dual geometry: `64,333&times;` Fisher anisotropy and `&minus;57.6 pp` MBPP collapse divergence (`d_rne` vs `d_sr`) at `r = 2.0`.</sub> | <img src="assets/fig6_moe_causal_controls.png" alt="Norm-Matched and Haar-Random MoE Causal Controls" width="100%"><br><sub><b>Fig 6.</b> `Qwen4-35B-A3B` norm-matched causal controls (`alpha = 50`): `S16` trails 3&times;Haar-random `R16` (`0/37`, `p &le; 4.88e-4`); `orth` outperforms `S16` and `full` at matched norm.</sub> |
+| <img src="assets/fig7_adaptive_cost_wallclock.png" alt="Online FP32 EMA Wall-Clock Saving and 2-Stage Probing Launch Penalty" width="100%"><br><sub><b>Fig 7.</b> Real wall-clock validation: zero-I/O `OnlineHorizonEMA` saves **`49.4%`** (`KL 3.18&times;&darr;`), while serial 2-stage `g=2&rarr;4` probing hits a `+10.9s (+61.5%)` launch penalty.</sub> | <img src="assets/github_cover.png" alt="TRACE-RL Social Preview Banner" width="100%"><br><sub><b>Cover.</b> TRACE-RL Swiss Ivory `1280&times;640` flagship summary banner (`&minus;46%&ndash;50%` Agentic RL cost, `64,333&times;` anisotropy, `127&times;` MoE state).</sub> |
 
 ---
 
@@ -211,7 +229,7 @@ We publish negative results and failure modes prominently so you do not waste co
 - **Long-horizon overshoot (`120`-step, `T*=75`).** While `TRACE` saved **60.12%** wall-clock time and beat collapsed `full120` by **+38.52 pp** on `MBPP`, the aggressive target `T*=75` dropped `HumanEval r0` by **&minus;9.15 pp** vs `stop30` (*p* = 0.00073) and `r2` by **&minus;10.37 pp** (*p* = 0.00049).
 - **Saturated model & sweep overhead (`Qwen3-8B`).** On `Qwen3-8B`, base `MBPP` was already **78.21%** (`0.00%` trunc). Saving and sweeping large 8B checkpoints on NVMe took **742.49 s** — *more* than the **660.41 s** of skipped training, turning **+16.09%** compute-only savings into **&minus;40.10%** net wall-clock time.
 - **Linear vs. concave EMA crossover (Theorem 6D).** Under pure linear drift (`phi(t) = c t`), the radial shrinkage factor `alpha_ema` (`2/3` for `K=3`, `7/12` for `K=6`) is *strictly* smaller than `sqrt(v_K)` (`0.7201` for `K=3`, `0.6491` for `K=6`), so pure linear-drift EMA has *higher* variance ratio (`1.167&times;` / `1.238&times;`) than a norm-matched shrink; the sign flips once concavity crosses `tau*` (`0.7282` for `K=3`, `0.8207` for `K=6`). The 3-seed Unified Horizon Law confirms both regimes empirically (`T=30` `alpha = 0.668 ± 0.005` → `PrefixEMA`; `T=60` `alpha = 0.765 ± 0.013` and `T=120` `alpha = 0.750 ± 0.014` → concave, where `NormMatchedEMA` removes the pullback tax).
-- **Remaining pending item.** The 40/40-layer `Qwen4-35B-A3B` `S16`-native run (`167.8M` params, `127.0×` compression) completed 6/6 RLVR rounds, but its final held-out evaluation is queued; do not cite 40-layer held-out accuracy until it lands. The orthogonal-complement ablation and `KL=0.03` boundary point are now complete.
+- **40-layer MoE evaluation scope (`Qwen4-35B-A3B`).** The 40/40-layer `S16`-native run (`167.8M` params, `127.0×` compression) completed 6/6 RLVR rounds and held-out evaluation (`base 86.0%/96.9%`, `stop3 83.7%/96.9%`, `s16_trace_3to6 88.4%/100.0%`, `full6 86.0%/100.0%`, `n = 43` MBPP val / `n = 64` HE-64). These results are ceiling-limited (`p = 0.5–1.0`), so no superiority claim is made. In the 3-layer `alpha = 50` norm-matched causal controls, `bottom16_norm_to_s16` timed out before the cluster window closed (13/14 arms completed).
 - **Pure `TRACE` extrapolation vs `PrefixEMA` in the 3-seed Denoise-vs-Extrap matrix.** In the 3-seed 60-step ablation, `ema30` (**59.66%**) significantly beat `stop30` (**56.81%**, *p* = 0.0062), whereas un-averaged forward `trace_extrap` scored **53.44%** (&minus;3.37 pp vs `stop30`, *p* = 0.0038). Prefer `PrefixEMA` as the zero-risk default.
 
 ---
@@ -228,7 +246,7 @@ We publish negative results and failure modes prominently so you do not waste co
 | [Memory & Systems](docs/guides/memory-and-systems.md) | `float64` streaming accumulation, FP32 snapshots, NVMe sweep overhead traps |
 | [MoE Subspace (`S16`)](docs/guides/moe-subspace.md) | Static Gram basis, `127.0×` measured compression, Pillar 7 theory & Qwen4 reconciliation |
 | [Theory Overview (Pillars 5–7)](docs/theory/pillars-overview.md) | Verified theorems, constants, Monte Carlo error bounds, and CPU verification |
-| [Results & Limitations](docs/benchmarks/results-and-limitations.md) | Complete verified tables, McNemar tests, queued evaluations, and negative results |
+| [Results & Limitations](docs/benchmarks/results-and-limitations.md) | Complete verified tables, McNemar tests, scope limits, and negative results |
 
 **Runnable Examples:**
 [`01_quickstart_ema_3lines.py`](examples/01_quickstart_ema_3lines.py) &middot;

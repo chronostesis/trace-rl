@@ -5,6 +5,64 @@ All notable changes to `trace-rl` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-28
+
+### Added
+- `trace_rl.core.online_ema.OnlineHorizonEMA`: zero-disk-I/O in-memory streaming
+  FP32 prefix-EMA accumulator with automatic Theorem 6D crossover selection
+  (`prefix_ema` vs `norm_matched_ema`) via `finalize_horizon_aware(...)`.
+- `trace_rl.core.adaptive_probe.AdaptiveGroupProbe`: two-stage GRPO rollout
+  controller (`g_probe -> g_full`) that skips zero-variance prompts early and
+  tracks cumulative rollout savings via `telemetry()`.
+- Exported `OnlineHorizonEMA` and `AdaptiveGroupProbe` from `trace_rl.core` and
+  `trace_rl`.
+- Added `tests/test_online_cost_control.py` (4 new unit tests; **`30/30`** total
+  tests passing).
+- Added three publication-grade figures (`assets/fig2_dual_geom_isonorm.png`,
+  `assets/fig6_moe_causal_controls.png`, and
+  `assets/fig7_adaptive_cost_wallclock.png`, synced to `docs/assets/`) plus the
+  new Swiss Ivory `1280x640` GitHub cover (`assets/github_cover.png`).
+
+### Changed
+- **Direct Real-LLM Exact-FP32 Dual Geometry Iso-Norm Proof (`Qwen2.5-Math-1.5B`):**
+  at unit radius `r = 1.0`, directional Fisher curvature spans **`64,333x`**
+  (`d_ema = 0.303` vs `d_iso = 4.71e-6`). `d_bf16_rne_err` aligns against the
+  RLVR update (`cos = -0.651`, `5,104x` isotropic) and collapses MBPP by
+  **`-57.6 pp`** at `r = 2.0` (`1.2%` vs `58.8%`, `p = 2.12e-43`), whereas
+  stochastic rounding error `d_bf16_sr_err` is orthogonal unbiased noise
+  (`cos = 0.000`, `0.6x` isotropic, `+0.0 pp` at `r = 2.0`, `p = 1`).
+- **3-Seed Matched-Budget Precision Attribution & Complete Cost Ledger (`T = 30`, `n = 771` MBPP / `n = 492` HE):**
+  `fp32_ema30` achieves the lowest validation KL (`0.103` vs `0.316` for `full60`)
+  and NLL (`0.755` vs `1.049`), saving **`46.0%`** end-to-end with snapshots
+  (**`49.3%`** zero-I/O online saving); forced `fp32_trace_extrap` trails
+  `stop30` on all 3 seeds (`HE r2 -2.4 pp, p = 0.0428`); `BF16-SR` inflates delta
+  norm by **`2.00x`** while lowering `EV` to `0.491` and causing `R^2`-only
+  ranking inversion (`ev * R^2` restores `0.928 > 0.818 > 0.490`).
+- **56.8B `Qwen4-35B-A3B` Norm-Matched MoE Causal Controls (`alpha = 50`, 13/14 arms completed):**
+  at matched `||P_S16 Delta||_F`, `S16` (`HE 79.7%`) trails all three independent
+  Haar-random `R16` bases (`100.0% / 98.4% / 98.4%`; **`0/37`** combined
+  discordant wins, `p <= 4.88e-4`). At matched full-delta norm `||Delta||_F`,
+  `orth_norm_to_full` (`78.1%`) outperforms both `full_a50` (`62.5%`, `+15.6 pp`,
+  `p = 0.00635`) and `s16_norm_to_full` (`60.9%`, `+17.2 pp`, `p = 0.00342`).
+- **Real Wall-Clock Validation — Online Zero-I/O FP32 EMA & the Rollout-to-Wall-Clock Gap (single-seed `Qwen2.5-Math-1.5B`):**
+  - `OnlineHorizonEMA` (`online_fp32_ema30`) saves **`49.4%`** of end-to-end
+    wall-clock (`11.5s` / `0.8%` EMA overhead vs `full60 = 1530.5s`) while
+    scoring `62.6%` MBPP (`+4.3 pp` vs `full60`, `p = 0.0614`), `29.9%` HE r0,
+    `32.3%` HE r2, and **`KL = 0.0936`** (**`3.18x` lower** than `full60` `0.2976`).
+  - `AdaptiveGroupProbe` (naive serial `g = 2 -> 4`) skips **`70.8%`** of
+    prompts (`170/240`), cutting turn-0 rollouts by **`-35.4%`** (`960 -> 620`)
+    and turn-1 repair rollouts by **`-36.8%`** (`598 -> 378`) while boosting
+    HE r2 (`34.8%` at 30 steps, `+4.3 pp`; `35.4%` at 45 steps, `+4.9 pp`).
+    **Systems finding:** measured wall-clock saving drops from `49.4%` to
+    **`38.0%`** due to a **`+10.9 s` (`+61.5%`)** serial second-stage launch
+    penalty (`skip=8/8`: `17.7 s` vs `skip=7/8`: `28.6 s`). Pair zero-variance
+    probing with continuous batching (vLLM/SGLang) or compute-bound large models.
+- **Completed 40/40-layer `Qwen4-35B-A3B` `S16`-native held-out evaluation**
+  (`n = 43` MBPP val / `n = 64` HE-64, ceiling-limited, all paired `p = 0.5-1.0`,
+  no superiority claim): `base 86.0% / 96.9%`, `stop3 83.7% / 96.9%`,
+  `s16_trace_3to6 88.4% (2.3% trunc) / 100.0%`, `full6 86.0% (7.0% trunc) / 100.0%`.
+  Replaced all stale "queued" notes across README and docs.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

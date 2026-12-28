@@ -73,4 +73,10 @@ From `cycle5_qwen4_s16_complete_2026-12-25/summary.json` (held-out `MBPP-val n =
 - `S16` vs `full` (`rel_delta` L39 `0.00205`; HE `3.1%`, trunc `93.8%`): HE **`+40.6 pp`** (`26` vs `0`, *p* = `2.98e-8`); MBPP t0 `+30.2 pp` (`14` vs `1`, *p* = `0.000977`), final `+34.9 pp` (`15` vs `0`, *p* = `6.10e-5`).
 - `full` vs `orth`: HE **`-76.6 pp`** (`0` vs `49`, *p* = `3.55e-15`); MBPP final `-44.2 pp` (`0` vs `19`, *p* = `3.82e-6`).
 
-**40/40-layer `S16`-native status:** the `S16`-native run (`167.8M` params, `127.0x` compression) completed 6/6 RLVR rounds; its final held-out evaluation is queued (not yet claimed).
+**Norm-matched & Haar-random causal controls (`alpha = 50`, 13/14 arms completed):**
+
+<img src="../assets/fig6_moe_causal_controls.png" alt="Qwen4-35B-A3B Norm-Matched MoE Causal Controls" width="100%">
+
+At matched `||P_S16 Delta||_F`, `S16` (`HE 79.7%`) trails all three independent Haar-random `R16` bases (`100.0% / 98.4% / 98.4%`; `0/37` combined discordant wins, `p <= 4.88e-4`). At matched full norm `||Delta||_F`, `orth_norm_to_full` (`78.1%`) outperforms both `full_a50` (`62.5%`, `+15.6 pp`, `p = 0.00635`) and `s16_norm_to_full` (`60.9%`, `+17.2 pp`, `p = 0.00342`). `bottom16_norm_to_s16` timed out before the cluster window closed and is omitted.
+
+**40/40-layer `S16`-native held-out evaluation (complete, ceiling-limited):** `base 86.0% / 96.9%`, `stop3 83.7% / 96.9%`, `s16_trace_3to6 88.4% (2.3% trunc) / 100.0%`, `full6 86.0% (7.0% trunc) / 100.0%` (`n = 43` MBPP-val / `n = 64` HE-64; all paired `p = 0.5-1.0`, no superiority claim).

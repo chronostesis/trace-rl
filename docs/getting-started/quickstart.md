@@ -1,6 +1,6 @@
 # Quickstart
 
-This walkthrough covers all five core workflows of `trace-rl` v0.2.0 in Python. Complete runnable scripts live in `examples/`.
+This walkthrough covers the core workflows of `trace-rl` v0.3.0 in Python. Complete runnable scripts live in `examples/`.
 
 ## 1. Streaming `PrefixEMA` (3 Lines, `O(1)` Delta Memory)
 

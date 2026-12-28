@@ -16,6 +16,10 @@
 <br>
 
 <p align="center">
+  <img src="assets/github_cover.png" alt="TRACE-RL: -46%-50% Agentic RL 成本，FP32 EMA、双重几何与 127x MoE S16" width="100%">
+</p>
+
+<p align="center">
   <img src="assets/trace_savings_demo.gif" alt="RLVR 省算力实时竞速动效：TRACE 节省 42.4% rollout 算力、PrefixEMA 节省 50.0% 步数，同时持平或领先完整训练" width="100%">
 </p>
 
@@ -29,14 +33,26 @@
 
 ---
 
-## `v0.2.0` 新特性 — 统一视野律与完整 `127.0×` MoE 因果双分离
+## `v0.3.0` 新特性 — 零 I/O 在线 EMA、自适应探测、FP32 双重几何与 MoE 因果对照
 
-- **统一视野律（定理 6D，3 种子各 `T = 30 / 60 / 120`，`n = 771` MBPP / `n = 492` HE）。**
-  - `T=30` 线性区（`alpha = 0.668 ± 0.005`）：**`PrefixEMA`** 占优（HE r2 相对 `stop30` **`+2.85 pp`**，`p = 0.029`；相对 `norm_matched` **`+3.46 pp`**，`p = 0.0015`）。
-  - `T=60` 凹漂移区（`alpha = 0.765 ± 0.013 > 0.728`）：`ema60 - full60` HE r2 **`+3.86 pp`**（`p = 0.00055`）；纯方差削减（`+3.25 pp`，`p = 0.0025`）与纯径向回拉（`+3.25 pp`，`p = 0.0015`）持平（`p = 1`）。
-  - `T=120` 长视野凹漂移区（`alpha = 0.750 ± 0.014 > 0.728`）：**`NormMatchedEMA` 消除回拉税**——HE r0 超过原始 `ema120` **`+3.25 pp (17/1, p = 0.000145)`**，把 `full120` 的 MBPP 从崩溃中拉回 **`+5.32 pp (69/28, p = 3.80e-5)`**（截断 `8.95% -> 0.52%`，std `8.80% -> 2.92%`），且**零 OOD 税**（`HE r0 +0.00 pp, p = 1`；`HE r2 +0.20 pp, p = 1`）。
-- **5 点 KL 悬崖（`beta in {0.00, 0.01, 0.02, 0.03, 0.04}`）：** 补齐 `beta = 0.03`（截断 `14.79%`，`TRACE` MBPP `60.70%`，HE r2 相对 `full60` `+6.71 pp`，`p = 0.0034`）。
-- **完整 `Qwen4-35B-A3B`（`56.8B`）`127.0×` 因果双分离（`alpha = 50`）：** `S16`（`0.78%` 维度）HE `43.8%` vs `orth`（`99.2%` 维度）`79.7%`（`p = 1.55e-6`），vs `full` `3.1%`（`+40.6 pp`，`p = 2.98e-8`）；`full_vs_orth` HE `-76.6 pp`（`p = 3.55e-15`）。40/40 层 `S16` 原生训练（`167.8M` 参数，`127.0×` 压缩）已完成 6/6 轮 RLVR，最终留出评测排队中。
+- **全新零开销成本控制原语（`30/30` 单元测试全部通过）：**
+  - `OnlineHorizonEMA` — 零磁盘 I/O 内存流式 FP32 前缀 EMA 累加器，基于定理 6D `sqrt(v_K)` 自动选择 `prefix_ema` 或 `norm_matched_ema`。
+  - `AdaptiveGroupProbe` — 两阶段 GRPO rollout 控制器（`g_probe -> g_full`），遇到零方差 prompt 立即跳过并实时统计节省比例。
+
+```python
+from trace_rl import AdaptiveGroupProbe, OnlineHorizonEMA
+
+ema = OnlineHorizonEMA([10, 20, 30])          # 训练中零磁盘 I/O
+probe = AdaptiveGroupProbe(g_probe=2, g_full=4)  # 零方差 prompt 早退
+expand_idx = probe.select_expand_indices(stage1_rewards)
+selected, info = ema.finalize_horizon_aware(base_state, stop30_state, mode="auto")
+```
+
+- **真实大模型精确 FP32 双重几何等范数证明（`Qwen2.5-Math-1.5B`）：** 单位半径 `r = 1.0` 下，方向 Fisher 曲率跨度达 **`64,333×`**（`d_ema = 0.303` vs `d_iso = 4.71e-6`）。`d_bf16_rne_err` 呈反向系统性偏差（`cos = -0.651`，`5,104×` 各向同性），在 `r = 2.0` 下导致 MBPP 崩塌 **`-57.6 pp`**（`1.2%` vs `58.8%`，`p = 2.12e-43`）；而随机舍入误差 `d_bf16_sr_err` 为正交无偏噪声（`cos = 0.000`，`0.6×` 各向同性，`r = 2.0` 下 `+0.0 pp`，`p = 1`）。
+- **3 种子等预算精度归因与完整成本账本（`T = 30`，`n = 771` MBPP / `n = 492` HE）：** `fp32_ema30` 取得最低验证 KL（`0.103` vs `full60` `0.316`）与 NLL（`0.755` vs `1.049`），快照版端到端节省 **`46.0%`**（零 I/O 在线版 **`49.3%`**）；强制外推 `fp32_trace_extrap` 在全部 3 个种子上均落后 `stop30`（`HE r2 -2.4 pp`，`p = 0.0428`）；`BF16-SR` 将增量范数膨胀 `2.00×` 并把 `EV` 拉低至 `0.491`，导致仅看 `R²` 的排序反转（`ev · R²` 恢复 `0.928 > 0.818 > 0.490`）。
+- **56.8B `Qwen4-35B-A3B` 等范数 MoE 因果对照（`alpha = 50`，完成 13/14 分支）：** 等 `||P_S16 Δ||_F` 范数下，`S16`（`HE 79.7%`）输给全部 3 个独立 Haar 随机 `R16` 基（`100.0% / 98.4% / 98.4%`；合计 **`0/37`**，`p <= 4.88e-4`）；等全量范数 `||Δ||_F` 下，`orth_norm_to_full`（`78.1%`）同时优于 `full_a50`（`62.5%`，`+15.6 pp`，`p = 0.00635`）与 `s16_norm_to_full`（`60.9%`，`+17.2 pp`，`p = 0.00342`）。
+- **真实墙钟验证 — 零 I/O 在线 FP32 EMA 与 rollout→墙钟鸿沟（单种子 `Qwen2.5-Math-1.5B`）：** `OnlineHorizonEMA` 实测节省 **`49.4%`** 端到端墙钟时间（EMA 开销仅 `0.8%`，`MBPP 62.6%` 相对 `full60` `+4.3 pp`，**KL 降低 `3.18×`** `0.0936` vs `0.2976`）。串行两阶段 `AdaptiveGroupProbe`（`g=2→4`）跳过 **`70.8%`** 的 prompt（turn-0 rollout `−35.4%` / turn-1 `−36.8%`）并把 `HE r2` 提至 `34.8%`（45 步 `35.4%`），**但**在延迟受限的同步小 batch PyTorch 循环中触发 **`+10.9 s (+61.5%)`** 启动惩罚（`skip=8/8` `17.7 s` → `skip=7/8` `28.6 s`），净节省降至 `38.0%` — 必须配合连续批处理（vLLM/SGLang）或计算受限大模型（如 `56.8B` MoE）使用。
+- **已完成 40/40 层 `S16` 原生留出评测**（`n = 43` MBPP val / `n = 64` HE-64，天花板受限，配对 `p = 0.5–1.0`，不作优胜宣称）：`base 86.0% / 96.9%`、`stop3 83.7% / 96.9%`、`s16_trace_3to6 88.4% (2.3% 截断) / 100.0%`、`full6 86.0% (7.0% 截断) / 100.0%`。
 
 ---
 
@@ -63,7 +79,7 @@
 | **3 种子崩溃挽救**（`KL=0.04`，60 步，去噪 vs 外推） | `full60`：`MBPP` **22.70% &plusmn; 31.56%**（截断 **62.00%**；2/3 崩溃） | **`EMA-30`** / **`EMA-60`**（零额外训练步） | `EMA-30`：`MBPP` **59.66% &plusmn; 2.38%**（截断 **3.76%**；相对 `stop30` **+2.85 pp**，*p* = 0.0062）<br>`EMA-60`：`MBPP` **50.97% &plusmn; 10.46%**（截断 **19.07%**；相对 `full60` **+28.27 pp**，*p* = 1.9e-53） | 3 种子汇总下 `EMA-60` 的 `HE r2` 下降 **&minus;3.46 pp**（*p* = 0.0076）；另一组 3 种子 `T=60` 解剖实验显示 `ema60 - full60` 的 HE r2 为 **+3.86 pp**（*p* = 0.00055） |
 | **120 步长视野**（`KL=0.04`，单次运行） | `full120`：`MBPP` **17.12%**（截断 **96.50%**） | **TRACE**（30 步早停，选中 `T*=75`） | 节省 **70.63%**（不含验证）/ **60.12%**（含 SNR 扫描）<br>`MBPP`：**55.64%**（相对 `full120` **+38.52 pp**，*p* = 3.1e-23） | **负面副作用：** 由于 `T*=75` 过冲，`HE r0` 相对 `stop30` 下降 **&minus;9.15 pp**（*p* = 0.0007） |
 | **30 步 `Qwen3-8B` 代码**（`KL=0.04`，单次运行） | `full30`：`MBPP` **78.21%**（截断 `0.00%`） | **TRACE**（15 步早停，FP32 SNR 外推） | 节省 **16.09%**（不含验证）/ **&minus;40.10%**（含 NVMe 验证扫描）<br>`MBPP`：**77.82%**（差值 &minus;0.39 pp，*p* = 1.0） | **饱和区间：** 基座已达 `78.21%`（0% 截断）；NVMe 扫描耗时（`742.5s`）高于省下的训练时间（`660.4s`） |
-| **MoE 子空间**（`Qwen4-35B-A3B`，`56.8B`，`H=2048`） | 完整专家矩阵（`H=2048`，每层 `536.9M` 参数） | **`S16NativeExperts`**（秩-16 Gram 基） | **实测 `127.0&times;` 3 层 FP32 压缩**（`6,442,450,944 B &rarr; 50,724,864 B`；名义 `2048 &rarr; 16`）<br>完整 `&alpha;=50` 因果双分离：`S16` HE **43.8%** vs `orth` **79.7%**（`p = 1.55e-6`），vs `full` **3.1%**（`+40.6 pp`，`p = 2.98e-8`）<br>`S4` 捕获第 39 层 FP32 增量的 **28.64%**（随机基线的 **146.65&times;**） | 40/40 层 `S16` 原生训练（`167.8M` 参数，`127.0&times;` 压缩）已完成 6/6 轮 RLVR；最终留出评测排队中 |
+| **MoE 子空间**（`Qwen4-35B-A3B`，`56.8B`，`H=2048`） | 完整专家矩阵（`H=2048`，每层 `536.9M` 参数） | **`S16NativeExperts`**（秩-16 Gram 基） | **实测 `127.0&times;` 3 层 FP32 压缩**（`6,442,450,944 B &rarr; 50,724,864 B`；名义 `2048 &rarr; 16`）<br>完整 `&alpha;=50` 因果双分离：`S16` HE **43.8%** vs `orth` **79.7%**（`p = 1.55e-6`），vs `full` **3.1%**（`+40.6 pp`，`p = 2.98e-8`）<br>`S4` 捕获第 39 层 FP32 增量的 **28.64%**（随机基线的 **146.65&times;**） | 40/40 层 `S16` 原生留出评测已完成（天花板受限，`p = 0.5–1.0`）：`s16_trace_3to6` `88.4% / 100.0%` vs `full6` `86.0% / 100.0%` |
 | **流式 `PrefixEMA` 内存** | 保存全部 `K` 份检查点 / 全局增量字典 | `streaming_prefix_ema`（`float64` 累加） | **O(1)** 额外全局增量字典开销 | 仅在目标 2D 权重键上保持常数级额外内存 |
 
 > 完整逐种子数据、McNemar 精确检验、KL 相变曲线与诚实失效边界见 [实验结果与局限性](docs/benchmarks/results-and-limitations.md)。
@@ -152,7 +168,7 @@ ema_state = streaming_prefix_ema(checkpoint_paths=["ckpt_10.pt", "ckpt_20.pt", "
 
 ## 3 行启用 MoE `S16` `127.0×` 压缩
 
-用冻结的静态 Gram 子空间基（`rank=16`，名义 **128&times;** 输入维度压缩；实测 **127.0&times;** 3 层 FP32 压缩）替换高维 MoE 专家参数更新（`H=2048`）。在 `alpha = 50` 下，完整因果消融展示了双分离：`S16`（`0.78%` 维度）HE **43.8%** vs `orth`（`99.2%` 维度）**79.7%**（`p = 1.55e-6`），vs `full` **3.1%**（`+40.6 pp`，`p = 2.98e-8`）。40/40 层 `S16` 原生训练（`167.8M` 参数，`127.0×` 压缩）已完成 6/6 轮 RLVR，最终留出评测排队中。
+用冻结的静态 Gram 子空间基（`rank=16`，名义 **128&times;** 输入维度压缩；实测 **127.0&times;** 3 层 FP32 压缩）替换高维 MoE 专家参数更新（`H=2048`）。在 `alpha = 50` 下，完整因果消融展示了双分离：`S16`（`0.78%` 维度）HE **43.8%** vs `orth`（`99.2%` 维度）**79.7%**（`p = 1.55e-6`），vs `full` **3.1%**（`+40.6 pp`，`p = 2.98e-8`）。40/40 层 `S16` 原生训练（`167.8M` 参数，`127.0×` 压缩）已完成 6/6 轮 RLVR 与留出评测（天花板受限，`p = 0.5–1.0`）：`s16_trace_3to6` `88.4% / 100.0%` vs `full6` `86.0% / 100.0%`。
 
 ```python
 from trace_rl.core.moe_s16 import compute_moe_gram_basis, S16NativeExperts, wrap_moe_layers_s16
@@ -187,7 +203,7 @@ flowchart TD
 | 稠密 RLVR 已有 `{t1..tK}` 快照、尾部不稳定 | `horizon_aware_prefix_ema` / `streaming_prefix_ema` | 正交方差削减 **48.15%–66.17%**；挽救 **2/3** 崩溃的 `full60`；`T=120` 时 `NormMatchedEMA` 带来 HE r0 **+3.25 pp**（`17/1`，`p = 0.000145`）并把 `full120` MBPP 拉回 **+5.32 pp**（`p = 3.80e-5`），零 OOD 税 | `T=30` 线性区应选 `PrefixEMA` 而非等范数（HE r2 `+3.46 pp`，`p = 0.0015`） |
 | 稠密 RLVR 想减少训练步数（`KL >= 0.04`） | `Rank1SNRExtrapolator` + `LengthGuardSelector` | 端到端节省 **26.10%–42.41%**（60 步） | 避免 BF16-only 拟合；限制外推步长以防 `HE` 过冲（`T*=75` 时 `HE r0` 降 &minus;9.15 pp） |
 | 弱 KL 或无 KL（`beta <= 0.02`） | **停止并校准 KL** | 避免截断悬崖（`beta=0.0` 时 100% 截断） | `beta = 0.03` 边界：截断 `14.79%`，`TRACE` MBPP `60.70%`（HE r2 相对 `full60` `+6.71 pp`，`p = 0.0034`）；默认仍推荐 `beta >= 0.04` |
-| 大规模稀疏 MoE（`E >= 64`，各向异性 Gram 谱） | `compute_moe_gram_basis` + `S16NativeExperts` | `H=2048` 实测 **127.0&times;** FP32 压缩；完整 `&alpha;=50` 因果双分离（`S16` HE **43.8%** vs `orth` **79.7%**，`p = 1.55e-6`） | 40/40 层 `S16` 原生（`167.8M` 参数）已完成 6/6 轮 RLVR；最终留出评测排队中 |
+| 大规模稀疏 MoE（`E >= 64`，各向异性 Gram 谱） | `compute_moe_gram_basis` + `S16NativeExperts` | `H=2048` 实测 **127.0&times;** FP32 压缩；完整 `&alpha;=50` 因果双分离（`S16` HE **43.8%** vs `orth` **79.7%**，`p = 1.55e-6`） | 等范数 3&times;Haar 随机 `R16` 对照优于 `S16`（`0/37`，`p <= 4.88e-4`）；40 层留出评测天花板受限（`p = 0.5–1.0`） |
 | 检查小幅 RL 更新是否被低精度吞噬 | `audit_bf16_deadzone` | 量化极性零化率与能量损失 | BF16 中约 `89%` 坐标归零属常见现象，应维护 FP32 主权重 |
 
 深入阅读：[何时使用何种方法指南](docs/guides/when-to-use-what.md)。
@@ -200,6 +216,8 @@ flowchart TD
 | :---: | :---: |
 | <img src="assets/fig2_capacity.png" alt="谱容量与方向相关性界" width="100%"><br><sub><b>图 2.</b> 归一化谱不变量与有效维度 `d_eff(Q)`（占总维度 21.67%），解释了为何原始 RL 梯度要达到 <code>&#124;cos&#124;=0.01</code> 需要约 334 万样本。</sub> | <img src="assets/fig3_bf16_filter.png" alt="BF16 极性零化滤波器" width="100%"><br><sub><b>图 3.</b> BF16 极性零化滤波定律（支柱 5）：`Qwen3-8B` 上 89.04% 坐标归零、99.88% 小权重能量被过滤（0.25 ULP 以下占比为 0%）。</sub> |
 | <img src="assets/fig4_trace_kl_ema.png" alt="TRACE、KL 悬崖与前缀 EMA" width="100%"><br><sub><b>图 4.</b> KL 相变悬崖、门控秩-1 SNR 外推，以及前缀 EMA 的方差削减与线性/凹漂移交叉点（支柱 6）。</sub> | <img src="assets/fig5_moe_subspace.png" alt="MoE 子空间集中效应与 127 倍因果双分离" width="100%"><br><sub><b>图 5.</b> 刷新后的纯 Arial `Qwen4-35B-A3B` MoE 图：复现的 `S4` 集中度、路由器对齐度，以及完整 `127.0&times;` 因果双分离（`S16` vs `orth` vs `full`）。</sub> |
+| <img src="assets/fig2_dual_geom_isonorm.png" alt="真实大模型精确 FP32 双重几何等范数证明" width="100%"><br><sub><b>图 2b.</b> 真实大模型精确 FP32 等范数双重几何：`64,333&times;` Fisher 各向异性与 `r = 2.0` 下 `&minus;57.6 pp` MBPP 崩塌分叉（`d_rne` vs `d_sr`）。</sub> | <img src="assets/fig6_moe_causal_controls.png" alt="等范数与 Haar 随机 MoE 因果对照" width="100%"><br><sub><b>图 6.</b> `Qwen4-35B-A3B` 等范数因果对照（`alpha = 50`）：`S16` 落后 3&times;Haar 随机 `R16`（`0/37`，`p &le; 4.88e-4`）；等范数下 `orth` 优于 `S16` 与 `full`。</sub> |
+| <img src="assets/fig7_adaptive_cost_wallclock.png" alt="在线 FP32 EMA 墙钟节省与两阶段探测启动惩罚" width="100%"><br><sub><b>图 7.</b> 真实墙钟验证：零 I/O `OnlineHorizonEMA` 实测省 **`49.4%`**（`KL 3.18&times;&darr;`），串行两阶段 `g=2&rarr;4` 探测存在 `+10.9s (+61.5%)` 启动惩罚。</sub> | <img src="assets/github_cover.png" alt="TRACE-RL 浅色旗舰封面" width="100%"><br><sub><b>封面.</b> TRACE-RL Swiss Ivory `1280&times;640` 旗舰封面（`&minus;46%&ndash;50%` Agentic RL 成本，`64,333&times;` 各向异性，`127&times;` MoE 状态）。</sub> |
 
 ---
 
@@ -211,7 +229,7 @@ flowchart TD
 - **长视野过冲（`120` 步，`T*=75`）。** 虽然 `TRACE` 节省了 **60.12%** 端到端时间并在 `MBPP` 上大幅超越崩溃的 `full120`（**+38.52 pp**），但激进目标 `T*=75` 导致 `HumanEval r0` 相对 `stop30` 下降 **&minus;9.15 pp**（*p* = 0.00073）、`r2` 下降 **&minus;10.37 pp**（*p* = 0.00049）。
 - **饱和模型与扫描开销（`Qwen3-8B`）。** 在 `Qwen3-8B` 上基座 `MBPP` 已高达 **78.21%**（截断 `0.00%`），而通过 NVMe 执行 8B 候选扫描耗时 **742.49 s**，超过了省下的 **660.41 s** 训练时间，使纯训练 **+16.09%** 的收益变为净耗时 **&minus;40.10%**。
 - **线性与凹漂移下的 EMA 交叉（定理 6D）。** 在纯线性漂移（`phi(t) = c t`）下，EMA 径向收缩系数 `alpha_ema`（`K=3` 为 `2/3`，`K=6` 为 `7/12`）*严格小于* `sqrt(v_K)`（`0.7201` / `0.6491`），因此纯线性漂移下 EMA 的方差比高于等范数收缩（`1.167&times;` / `1.238&times;`）；只有当漂移曲率超过阈值 `tau*`（`K=3` 为 `0.7282`，`K=6` 为 `0.8207`）时优势才会反转。3 种子统一视野律在实验上同时证实了两种机制（`T=30` `alpha = 0.668 ± 0.005` → `PrefixEMA`；`T=60` `alpha = 0.765 ± 0.013` 与 `T=120` `alpha = 0.750 ± 0.014` → 凹区，`NormMatchedEMA` 消除回拉税）。
-- **唯一剩余待完成项。** 40/40 层 `Qwen4-35B-A3B` `S16` 原生训练（`167.8M` 参数，`127.0×` 压缩）已完成 6/6 轮 RLVR，但最终留出评测仍在排队；在结果产出前不得引用 40 层留出成绩。正交补空间消融与 `KL=0.03` 边界点现已完成。
+- **40 层 MoE 评测范围（`Qwen4-35B-A3B`）。** 40/40 层 `S16` 原生训练（`167.8M` 参数，`127.0×` 压缩）已完成 6/6 轮 RLVR 与留出评测（`base 86.0%/96.9%`、`stop3 83.7%/96.9%`、`s16_trace_3to6 88.4%/100.0%`、`full6 86.0%/100.0%`，`n = 43` MBPP val / `n = 64` HE-64）。结果天花板受限（`p = 0.5–1.0`），不作优胜宣称。在 3 层 `alpha = 50` 等范数因果对照中，`bottom16_norm_to_s16` 因集群窗口关闭未完成（已完成 13/14 分支）。
 - **3 种子去噪 vs 外推矩阵中的纯外推分支。** 在 3 种子 60 步消融中，`ema30`（**59.66%**）显著优于 `stop30`（**56.81%**，*p* = 0.0062），而未做平均的前向 `trace_extrap` 为 **53.44%**（相对 `stop30` &minus;3.37 pp，*p* = 0.0038）。日常请优先将 `PrefixEMA` 作为零风险默认方案。
 
 ---
@@ -228,7 +246,7 @@ flowchart TD
 | [内存与系统工程](docs/guides/memory-and-systems.md) | `float64` 流式累加、FP32 快照与 NVMe 扫描开销陷阱 |
 | [MoE 子空间（`S16`）](docs/guides/moe-subspace.md) | 静态 Gram 基、实测 `127.0×` 压缩、支柱 7 理论与 Qwen4 对齐核实 |
 | [理论总览（支柱 5–7）](docs/theory/pillars-overview.md) | 定理陈述、常数、蒙特卡洛误差界与 CPU 复现验证 |
-| [实验结果与局限性](docs/benchmarks/results-and-limitations.md) | 完整核实表格、McNemar 检验、排队中评测与负面结果 |
+| [实验结果与局限性](docs/benchmarks/results-and-limitations.md) | 完整核实表格、McNemar 检验、适用边界与负面结果 |
 
 **可运行示例：**
 [`01_quickstart_ema_3lines.py`](examples/01_quickstart_ema_3lines.py) &middot;

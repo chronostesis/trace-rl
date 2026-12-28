@@ -1,6 +1,6 @@
 # Results & Honest Limitations
 
-All metrics on this page are reported verbatim from verified experiment JSONs. Positive gains, null results, negative side effects, and queued evaluations are listed side by side.
+All metrics on this page are reported verbatim from verified experiment JSONs. Positive gains, null results, negative side effects, and scope limits are listed side by side.
 
 ---
 
@@ -181,7 +181,14 @@ Source: `cycle5_qwen4_s16_complete_2026-12-25/summary.json` (held-out `MBPP-val 
   - `S16` (`rel_delta` L39 `0.00119`) HE `43.8%` (trunc `56.2%`) vs `orth` (99.2% dims; `rel_delta` L39 `0.00167`, ~40% larger norm) HE `79.7%` (trunc `10.9%`): **`-35.9 pp`** (`1` vs `24`, *p* = `1.55e-6`).
   - `S16` vs `full` (`rel_delta` L39 `0.00205`; HE `3.1%`, trunc `93.8%`): HE **`+40.6 pp`** (`26` vs `0`, *p* = `2.98e-8`); MBPP t0 `+30.2 pp` (`14` vs `1`, *p* = `0.000977`), final `+34.9 pp` (`15` vs `0`, *p* = `6.10e-5`).
   - `full` vs `orth`: HE **`-76.6 pp`** (`0` vs `49`, *p* = `3.55e-15`); MBPP final `-44.2 pp` (`0` vs `19`, *p* = `3.82e-6`).
-- **40/40-layer `S16`-native status:** the `S16`-native run (`167.8M` params, `127.0x` compression) completed 6/6 RLVR rounds; its final held-out evaluation is queued.
+- **40/40-layer `S16`-native held-out evaluation (complete, ceiling-limited):** `base 86.0% / 96.9%`, `stop3 83.7% / 96.9%`, `s16_trace_3to6 88.4% (2.3% trunc) / 100.0%`, `full6 86.0% (7.0% trunc) / 100.0%` (`n = 43` MBPP-val / `n = 64` HE-64; all paired `p = 0.5-1.0`, no superiority claim).
+
+## 7. `v0.3.0` Dual Geometry, Precision Attribution & MoE Causal Controls
+
+- **Exact-FP32 iso-norm dual-geometry proof (`Qwen2.5-Math-1.5B`):** at `r = 1.0`, directional Fisher curvature spans **`64,333x`** (`d_ema 0.303` vs `d_iso 4.71e-6`). `d_bf16_rne_err` (`cos = -0.651`, `5,104x` iso) collapses MBPP by **`-57.6 pp`** at `r = 2.0` (`1.2%` vs `58.8%`, *p* = `2.12e-43`), whereas `d_bf16_sr_err` (`cos = 0.000`, `0.6x` iso) stays flat at `58.8%` (`+0.0 pp`, *p* = `1`).
+- **3-seed matched-budget precision attribution (`T = 30`, `n = 771` MBPP / `n = 492` HE):** `fp32_ema30` leads functional risk (`KL = 0.103` vs `0.316` for `full60`; `NLL = 0.755` vs `1.049`), saving **`46.0%`** end-to-end with snapshots (**`49.3%`** zero-I/O online saving); forced `fp32_trace_extrap` trails `stop30` on all 3 seeds (`HE r2 -2.4 pp`, *p* = `0.0428`); `BF16-SR` inflates delta norm `2.00x`, lowers `EV` to `0.491`, and inverts `R^2`-only rankings (`ev * R^2` recovers `0.928 > 0.818 > 0.490`).
+- **Norm-matched & Haar-random MoE causal controls (`Qwen4-35B-A3B`, `alpha = 50`, 13/14 arms completed):** at matched `||P_S16 Delta||_F`, `S16` (`HE 79.7%`) trails all three Haar-random `R16` controls (`100.0% / 98.4% / 98.4%`; **`0/37`** combined discordant wins, *p* <= `4.88e-4`). At matched full norm `||Delta||_F`, `orth_norm_to_full` (`78.1%`) beats both `full_a50` (`62.5%`, `+15.6 pp`, *p* = `0.00635`) and `s16_norm_to_full` (`60.9%`, `+17.2 pp`, *p* = `0.00342`). `bottom16_norm_to_s16` timed out at cluster window close and is omitted.
+- **Real wall-clock validation — online zero-I/O FP32 EMA & rollout-to-wall-clock gap (single-seed `Qwen2.5-Math-1.5B`):** `online_fp32_ema30` saves **`49.4%`** end-to-end wall-clock (`11.5s` / `0.8%` EMA overhead vs `full60 = 1530.5s`) with `62.6%` MBPP (`+4.3 pp`, *p* = `0.0614`), `29.9%` HE r0, `32.3%` HE r2, and `KL = 0.0936` (**`3.18x`** below `full60` `0.2976`). Serial 2-stage `AdaptiveGroupProbe` (`g=2->4`) skips `70.8%` of prompts (`-35.4%` turn-0 / `-36.8%` turn-1 rollouts) and boosts HE r2 (`34.8%` at 30 steps; `35.4%` at 45 steps), **yet** loses wall-clock (`38.0%` vs `49.4%`) due to a `+10.9 s` (`+61.5%`) serial launch penalty (`skip=8/8` `17.7 s` vs `skip=7/8` `28.6 s`).
 
 ---
 
@@ -193,5 +200,5 @@ Source: `cycle5_qwen4_s16_complete_2026-12-25/summary.json` (held-out `MBPP-val 
 | **120-step `HE` overshoot** | `T* = 75` dropped `HE r0` by `-9.15 pp` (*p* = `0.00073`) vs `stop30` | Cap maximum extrapolation horizon; prefer `horizon_aware_prefix_ema` |
 | **`Qwen3-8B` saturation & NVMe overhead** | Base `MBPP` `78.21%` (`0%` trunc); NVMe sweep (`742.49 s`) > remaining training (`660.41 s`) -> `-40.10%` net | Skip sweep on short/saturated runs or use RAM-disk checkpoints |
 | **Theorem 6D linear-vs-concave crossover** | Linear drift has `alpha_ema < sqrt(v_K)` (`2/3 < 0.7201` for `K=3`; `7/12 < 0.6491` for `K=6`) | `horizon_aware_prefix_ema` keeps `PrefixEMA` in the linear regime and switches to `NormMatchedEMA` in the concave regime (verified at `T=30/60/120`) |
-| **Queued 40-layer evaluation** | 40/40-layer `S16`-native (`167.8M` params, `127.0x` compression) completed 6/6 RLVR rounds; final held-out eval is **queued** | Do not cite 40-layer held-out accuracy until it lands; the 3-layer causal double dissociation is complete |
+| **Ceiling-limited 40-layer evaluation** | 40/40-layer `S16`-native (`167.8M` params, `127.0x` compression) held-out eval complete (`n = 43` MBPP-val / `n = 64` HE-64, all paired `p = 0.5-1.0`) | No superiority claim on 40L coding eval; larger non-ceiling benchmarks are required |
 | **Un-averaged forward `trace_extrap`** | In the 3-seed Denoise-vs-Extrap batch, `trace_extrap` scored `53.44%` (`-3.37 pp` vs `stop30`, *p* = `0.0038`) | Prefer `horizon_aware_prefix_ema` / `streaming_prefix_ema` as the zero-risk default |

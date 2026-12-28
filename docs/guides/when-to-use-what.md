@@ -43,7 +43,7 @@ flowchart TD
 
 - **Use when:** Fine-tuning large sparse MoE models (e.g., `256` experts, `H=2048`) whose static Gram spectrum is anisotropic across depth.
 - **Verified evidence:** On `Qwen4-35B-A3B` MoE (3-layer surgical run), `S4` (`0.195%` of dimensions) captures **15.29%** (`78.28x` random) at L19 and **28.64%** (`146.65x` random) at L39 of FP32 master deltas. The complete `alpha = 50` causal double dissociation shows `S16` (`0.78%` dims) HE **43.8%** vs `orth` (`99.2%` dims) **79.7%** (*p* = `1.55e-6`) and vs `full` **3.1%** (`+40.6 pp`, *p* = `2.98e-8`); `full` vs `orth` HE `-76.6 pp` (*p* = `3.55e-15`). Measured 3-layer FP32 compression is **`127.0x`** (`6,442,450,944 B -> 50,724,864 B`; nominal `2048/16 = 128x`).
-- **Status:** The 40/40-layer `S16`-native run (`167.8M` params, `127.0x` compression) completed 6/6 RLVR rounds; its final held-out evaluation is queued.
+- **Status:** The 40/40-layer `S16`-native run (`167.8M` params, `127.0x` compression) completed 6/6 RLVR rounds and ceiling-limited held-out evaluation (`s16_trace_3to6 88.4% / 100.0%` vs `full6 86.0% / 100.0%`, `p = 0.5-1.0`). In norm-matched `alpha = 50` controls, `orth` outperforms `S16` and `full`.
 
 ### 4. When to **STOP** Instead of Extrapolating
 
@@ -52,6 +52,7 @@ flowchart TD
 | `beta <= 0.02` (weak/no KL) | Stop & re-calibrate KL to `>= 0.04` | `beta = 0.0` can hit `100.0%` truncation across *all* arms; `beta = 0.03` boundary still shows `14.79%` truncation (`TRACE` `60.70%` MBPP, `+6.71 pp` HE r2 vs `full60`, *p* = `0.0034`) |
 | Base `MBPP` already `~78%` with `0.00%` trunc | Stop early; skip NVMe sweep | On `Qwen3-8B`, NVMe sweep (`742.49 s`) exceeded saved training (`660.41 s`), yielding **&minus;40.10%** net time |
 | Only BF16 checkpoints saved | Do not rely on BF16 trajectory fits | `89%` polar zeroing biases explained variance downward (`~0.81` BF16 vs `~0.94` FP32) |
+| Synchronous small-batch `g=2->4` probing | Keep `OnlineHorizonEMA` (`49.4%` saved); avoid serial 2-stage decode | Naive serial Stage 2 adds a `+10.9 s (+61.5%)` launch penalty (`38.0%` vs `49.4%` saved) despite `-35.4%` rollouts; requires continuous batching (vLLM/SGLang) or compute-bound large models |
 
 ## Choosing `dev_m` and `dcap` (Length-Guard Bootstrap Matrix)
 
