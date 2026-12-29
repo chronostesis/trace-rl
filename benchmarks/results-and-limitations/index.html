@@ -1065,6 +1065,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#8-v040-three-seed-wall-clock-frontier-two-seed-qwen3-8b-hard-math-scaling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. v0.4.0 Three-Seed Wall-Clock Frontier &amp; Two-Seed Qwen3-8B Hard-Math Scaling
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. v0.4.0 Three-Seed Wall-Clock Frontier &amp; Two-Seed Qwen3-8B Hard-Math Scaling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-three-seed-zero-extra-launch-wall-clock-frontier-qwen25-math-15b-n-771-mbpp-n-492-he" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 Three-Seed Zero-Extra-Launch Wall-Clock Frontier (Qwen2.5-Math-1.5B, n = 771 MBPP / n = 492 HE)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-two-seed-qwen3-8b-hard-math-scaling-bf16-regime-flip-n-1000-math-500-n-524-l4-5-n-328-ood-he" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 Two-Seed Qwen3-8B Hard-Math Scaling &amp; BF16 Regime Flip (n = 1,000 MATH-500 / n = 524 L4-5 / n = 328 OOD HE)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#honest-limitations-failure-modes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1258,6 +1297,45 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-v040-three-seed-wall-clock-frontier-two-seed-qwen3-8b-hard-math-scaling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. v0.4.0 Three-Seed Wall-Clock Frontier &amp; Two-Seed Qwen3-8B Hard-Math Scaling
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. v0.4.0 Three-Seed Wall-Clock Frontier &amp; Two-Seed Qwen3-8B Hard-Math Scaling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-three-seed-zero-extra-launch-wall-clock-frontier-qwen25-math-15b-n-771-mbpp-n-492-he" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 Three-Seed Zero-Extra-Launch Wall-Clock Frontier (Qwen2.5-Math-1.5B, n = 771 MBPP / n = 492 HE)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-two-seed-qwen3-8b-hard-math-scaling-bf16-regime-flip-n-1000-math-500-n-524-l4-5-n-328-ood-he" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 Two-Seed Qwen3-8B Hard-Math Scaling &amp; BF16 Regime Flip (n = 1,000 MATH-500 / n = 524 L4-5 / n = 328 OOD HE)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1801,6 +1879,159 @@
 <li><strong>3-seed matched-budget precision attribution (<code>T = 30</code>, <code>n = 771</code> MBPP / <code>n = 492</code> HE):</strong> <code>fp32_ema30</code> leads functional risk (<code>KL = 0.103</code> vs <code>0.316</code> for <code>full60</code>; <code>NLL = 0.755</code> vs <code>1.049</code>), saving <strong><code>46.0%</code></strong> end-to-end with snapshots (<strong><code>49.3%</code></strong> zero-I/O online saving); forced <code>fp32_trace_extrap</code> trails <code>stop30</code> on all 3 seeds (<code>HE r2 -2.4 pp</code>, <em>p</em> = <code>0.0428</code>); <code>BF16-SR</code> inflates delta norm <code>2.00x</code>, lowers <code>EV</code> to <code>0.491</code>, and inverts <code>R^2</code>-only rankings (<code>ev * R^2</code> recovers <code>0.928 &gt; 0.818 &gt; 0.490</code>).</li>
 <li><strong>Norm-matched &amp; Haar-random MoE causal controls (<code>Qwen4-35B-A3B</code>, <code>alpha = 50</code>, 13/14 arms completed):</strong> at matched <code>||P_S16 Delta||_F</code>, <code>S16</code> (<code>HE 79.7%</code>) trails all three Haar-random <code>R16</code> controls (<code>100.0% / 98.4% / 98.4%</code>; <strong><code>0/37</code></strong> combined discordant wins, <em>p</em> &lt;= <code>4.88e-4</code>). At matched full norm <code>||Delta||_F</code>, <code>orth_norm_to_full</code> (<code>78.1%</code>) beats both <code>full_a50</code> (<code>62.5%</code>, <code>+15.6 pp</code>, <em>p</em> = <code>0.00635</code>) and <code>s16_norm_to_full</code> (<code>60.9%</code>, <code>+17.2 pp</code>, <em>p</em> = <code>0.00342</code>). <code>bottom16_norm_to_s16</code> timed out at cluster window close and is omitted.</li>
 <li><strong>Real wall-clock validation — online zero-I/O FP32 EMA &amp; rollout-to-wall-clock gap (single-seed <code>Qwen2.5-Math-1.5B</code>):</strong> <code>online_fp32_ema30</code> saves <strong><code>49.4%</code></strong> end-to-end wall-clock (<code>11.5s</code> / <code>0.8%</code> EMA overhead vs <code>full60 = 1530.5s</code>) with <code>62.6%</code> MBPP (<code>+4.3 pp</code>, <em>p</em> = <code>0.0614</code>), <code>29.9%</code> HE r0, <code>32.3%</code> HE r2, and <code>KL = 0.0936</code> (<strong><code>3.18x</code></strong> below <code>full60</code> <code>0.2976</code>). Serial 2-stage <code>AdaptiveGroupProbe</code> (<code>g=2-&gt;4</code>) skips <code>70.8%</code> of prompts (<code>-35.4%</code> turn-0 / <code>-36.8%</code> turn-1 rollouts) and boosts HE r2 (<code>34.8%</code> at 30 steps; <code>35.4%</code> at 45 steps), <strong>yet</strong> loses wall-clock (<code>38.0%</code> vs <code>49.4%</code>) due to a <code>+10.9 s</code> (<code>+61.5%</code>) serial launch penalty (<code>skip=8/8</code> <code>17.7 s</code> vs <code>skip=7/8</code> <code>28.6 s</code>).</li>
+</ul>
+<h2 id="8-v040-three-seed-wall-clock-frontier-two-seed-qwen3-8b-hard-math-scaling">8. <code>v0.4.0</code> Three-Seed Wall-Clock Frontier &amp; Two-Seed <code>Qwen3-8B</code> Hard-Math Scaling<a class="headerlink" href="#8-v040-three-seed-wall-clock-frontier-two-seed-qwen3-8b-hard-math-scaling" title="Permanent link">&para;</a></h2>
+<h3 id="81-three-seed-zero-extra-launch-wall-clock-frontier-qwen25-math-15b-n-771-mbpp-n-492-he">8.1 Three-Seed Zero-Extra-Launch Wall-Clock Frontier (<code>Qwen2.5-Math-1.5B</code>, <code>n = 771</code> MBPP / <code>n = 492</code> HE)<a class="headerlink" href="#81-three-seed-zero-extra-launch-wall-clock-frontier-qwen25-math-15b-n-771-mbpp-n-492-he" title="Permanent link">&para;</a></h3>
+<p>Single-batch <code>CrossStepGroupAllocator</code> + selective Turn-1 repair gating eliminates the serial second-stage launch penalty, downsizing <code>25.4% ± 3.3%</code> of prompts to cut Turn-0 rollouts <strong><code>12.7% ± 1.7%</code></strong> and Turn-1 repairs <strong><code>67.6% ± 1.5%</code></strong>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Arm</th>
+<th style="text-align: center;">Wall-Clock Save</th>
+<th style="text-align: center;"><code>MBPP r0</code> (trunc)</th>
+<th style="text-align: center;"><code>HE r0</code></th>
+<th style="text-align: center;"><code>HE r2</code></th>
+<th style="text-align: center;">KL</th>
+<th style="text-align: center;">NLL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>full60</code> (collapses on s3)</td>
+<td style="text-align: center;"><code>0.0%</code></td>
+<td style="text-align: center;"><code>39.3% ± 34.1%</code> (<code>35.7%</code>)</td>
+<td style="text-align: center;"><code>30.3% ± 2.5%</code></td>
+<td style="text-align: center;"><code>33.5% ± 4.3%</code></td>
+<td style="text-align: center;"><code>0.4110</code></td>
+<td style="text-align: center;"><code>1.1767</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>online_ema30</code></strong></td>
+<td style="text-align: center;"><strong><code>43.6% ± 2.6%</code></strong></td>
+<td style="text-align: center;"><code>56.5% ± 1.2%</code> (<code>2.2%</code>)</td>
+<td style="text-align: center;"><strong><code>31.1% ± 2.2%</code></strong></td>
+<td style="text-align: center;"><strong><code>35.6% ± 1.3%</code></strong></td>
+<td style="text-align: center;"><code>0.0880</code> (<code>4.67x↓</code>)</td>
+<td style="text-align: center;"><code>0.7390</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>online_ema24</code></td>
+<td style="text-align: center;"><code>53.8% ± 2.6%</code></td>
+<td style="text-align: center;"><code>55.5% ± 3.1%</code> (<code>5.6%</code>)</td>
+<td style="text-align: center;"><code>28.9% ± 1.4%</code></td>
+<td style="text-align: center;"><code>35.0% ± 0.9%</code></td>
+<td style="text-align: center;"><code>0.0603</code></td>
+<td style="text-align: center;"><code>0.6906</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>online_ema20</code></td>
+<td style="text-align: center;"><code>61.1% ± 1.8%</code></td>
+<td style="text-align: center;"><code>55.0% ± 1.1%</code> (<code>7.3%</code>)</td>
+<td style="text-align: center;"><code>29.3% ± 2.1%</code></td>
+<td style="text-align: center;"><strong><code>35.6% ± 1.3%</code></strong></td>
+<td style="text-align: center;"><code>0.0548</code></td>
+<td style="text-align: center;"><code>0.6780</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>stop24</code></strong></td>
+<td style="text-align: center;"><code>54.4% ± 2.5%</code></td>
+<td style="text-align: center;"><strong><code>57.2% ± 2.4%</code></strong> (<strong><code>1.0%</code></strong>)</td>
+<td style="text-align: center;"><strong><code>31.1% ± 1.6%</code></strong></td>
+<td style="text-align: center;"><code>35.4% ± 1.6%</code></td>
+<td style="text-align: center;"><code>0.1183</code></td>
+<td style="text-align: center;"><code>0.7836</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>fast_ema30</code></td>
+<td style="text-align: center;"><code>54.8% ± 4.0%</code></td>
+<td style="text-align: center;"><code>56.0% ± 3.4%</code> (<code>11.7%</code>)</td>
+<td style="text-align: center;"><code>29.9% ± 0.6%</code></td>
+<td style="text-align: center;"><code>34.6% ± 1.8%</code></td>
+<td style="text-align: center;"><code>0.0629</code></td>
+<td style="text-align: center;"><code>0.6499</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>fast_ema24</code></strong></td>
+<td style="text-align: center;"><strong><code>62.8% ± 2.9%</code></strong></td>
+<td style="text-align: center;"><code>54.7% ± 3.8%</code> (<code>15.4%</code>)</td>
+<td style="text-align: center;"><code>29.9% ± 0.6%</code></td>
+<td style="text-align: center;"><code>33.3% ± 1.4%</code></td>
+<td style="text-align: center;"><strong><code>0.0524</code></strong></td>
+<td style="text-align: center;"><strong><code>0.6427</code></strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>s3</code> collapse rescue:</strong> <code>full60</code> hit <code>0.0%</code> MBPP (<code>100.0%</code> trunc, <code>KL = 0.6228</code>) on seed 3; all shorter and online-EMA arms rescued it (<strong><code>+15.4</code> to <code>+17.9 pp</code></strong> pooled MBPP, exact McNemar <code>p &lt;= 1.9e-15</code>).</li>
+<li><strong><code>s2</code> signal-starvation boundary:</strong> <code>fast_ema30/24</code> match <code>online_ema30/24</code> statistically (<code>p = 0.749 / 0.624</code>), yet aggressive Turn-1 capping stalled seed 2 (<code>KL = 0.0547 / 0.0492</code>, MBPP trunc <code>30.7% / 33.5%</code>, <code>52.1% / 50.6%</code>). On <code>T = 24</code>, <code>stop24</code> beat <code>online_ema24</code> on HE r0 (<code>-2.2 pp, p = 0.0192</code>). Default to <code>online_ema30</code> when stability is paramount.</li>
+</ul>
+<h3 id="82-two-seed-qwen3-8b-hard-math-scaling-bf16-regime-flip-n-1000-math-500-n-524-l4-5-n-328-ood-he">8.2 Two-Seed <code>Qwen3-8B</code> Hard-Math Scaling &amp; BF16 Regime Flip (<code>n = 1,000</code> MATH-500 / <code>n = 524</code> L4-5 / <code>n = 328</code> OOD HE)<a class="headerlink" href="#82-two-seed-qwen3-8b-hard-math-scaling-bf16-regime-flip-n-1000-math-500-n-524-l4-5-n-328-ood-he" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Two-seed BF16 regime flip (<code>T = 30</code>):</strong> BF16 zeroes <strong><code>99.9%</code></strong> (<code>0.9995</code>) of coordinates on both seeds (<code>cos = 0.728</code> on <code>s1</code>, <code>0.695</code> on <code>s2</code>), depressing <code>alpha_ema</code> to <code>0.535 / 0.532</code>. On seed 2, this flips Theorem 6D from concave (FP32 <code>0.742 &gt; 0.720</code>) to linear (BF16 <code>0.532 &lt; 0.720</code>).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Arm</th>
+<th style="text-align: center;"><code>MATH-500</code></th>
+<th style="text-align: center;"><code>Level 4-5</code></th>
+<th style="text-align: center;">Trunc.</th>
+<th style="text-align: center;"><code>HE r0</code> (OOD)</th>
+<th style="text-align: center;">KL</th>
+<th style="text-align: center;">NLL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>base</code> (ref., 1 run)</td>
+<td style="text-align: center;"><code>73.6%</code></td>
+<td style="text-align: center;"><code>61.8%</code></td>
+<td style="text-align: center;"><code>5.6%</code></td>
+<td style="text-align: center;"><code>68.9%</code></td>
+<td style="text-align: center;"><code>0.0000</code></td>
+<td style="text-align: center;"><code>0.6015</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>stop30</code></td>
+<td style="text-align: center;"><code>76.1% ± 0.4%</code></td>
+<td style="text-align: center;"><code>64.5% ± 1.1%</code></td>
+<td style="text-align: center;"><code>3.9%</code></td>
+<td style="text-align: center;"><code>69.2%</code></td>
+<td style="text-align: center;"><code>0.0017</code></td>
+<td style="text-align: center;"><code>0.6021</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>fp32_ema30</code></td>
+<td style="text-align: center;"><code>74.8% ± 1.4%</code></td>
+<td style="text-align: center;"><code>63.4% ± 2.2%</code></td>
+<td style="text-align: center;"><code>4.8%</code></td>
+<td style="text-align: center;"><strong><code>70.4%</code></strong></td>
+<td style="text-align: center;"><strong><code>0.0014</code></strong></td>
+<td style="text-align: center;"><strong><code>0.6011</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>full60</code></td>
+<td style="text-align: center;"><code>75.2% ± 1.4%</code></td>
+<td style="text-align: center;"><code>63.9% ± 3.0%</code></td>
+<td style="text-align: center;"><code>4.1%</code></td>
+<td style="text-align: center;"><code>68.0%</code></td>
+<td style="text-align: center;"><code>0.0028</code></td>
+<td style="text-align: center;"><code>0.6032</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>fp32_ema60</code></strong></td>
+<td style="text-align: center;"><strong><code>77.4% ± 0.0%</code></strong></td>
+<td style="text-align: center;"><strong><code>67.7% ± 0.3%</code></strong></td>
+<td style="text-align: center;"><strong><code>3.8%</code></strong></td>
+<td style="text-align: center;"><code>68.9%</code></td>
+<td style="text-align: center;"><code>0.0021</code> (<code>1.33x↓</code>)</td>
+<td style="text-align: center;"><code>0.6026</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Pooled exact McNemar:</strong> <code>fp32_ema60 - full60</code>: MATH-500 <strong><code>+2.2 pp</code></strong> (<code>46/24</code>, <em>p</em> = <code>0.0115</code>), Level 4-5 <strong><code>+3.8 pp</code></strong> (<code>36/16</code>, <em>p</em> = <code>0.0078</code>); <code>fp32_ema60 - stop30</code>: L4-5 <strong><code>+3.2 pp</code></strong> (<code>29/12</code>, <em>p</em> = <code>0.0115</code>); <code>fp32_ema60 - fp32_ema30</code>: M500 <strong><code>+2.6 pp</code></strong> (<em>p</em> = <code>0.0011</code>), L4-5 <strong><code>+4.4 pp</code></strong> (<em>p</em> = <code>0.0018</code>).</li>
+<li><strong>Low-KL boundary of norm matching (<code>s2</code>):</strong> at low KL drift (<code>~0.002</code>), unscaled <code>fp32_ema60</code> beats <code>fp32_ema60_norm_matched</code> by <strong><code>+2.6 pp</code></strong> MATH-500 (<code>20/7</code>, <em>p</em> = <code>0.0192</code>) and <strong><code>+5.0 pp</code></strong> Level 4-5 (<code>16/3</code>, <em>p</em> = <code>0.0044</code>).</li>
 </ul>
 <hr />
 <h2 id="honest-limitations-failure-modes">Honest Limitations &amp; Failure Modes<a class="headerlink" href="#honest-limitations-failure-modes" title="Permanent link">&para;</a></h2>
