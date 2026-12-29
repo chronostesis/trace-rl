@@ -1,6 +1,6 @@
 # TRACE-RL Documentation
 
-**`trace-rl` v0.2.0** (Apache-2.0, by [Chronostesis](https://github.com/chronostesis)) is a lightweight diagnostic, denoising, extrapolation, and MoE subspace-compression toolkit for **Agentic RL & RLVR** post-training (coding agents, verifiable rewards).
+**`trace-rl` v0.4.0** (Apache-2.0, by [Chronostesis](https://github.com/chronostesis)) is a lightweight diagnostic, denoising, extrapolation, and MoE subspace-compression toolkit for **Agentic RL & RLVR** post-training (coding agents, verifiable rewards).
 
 <p align="center">
   <img src="assets/trace_savings_demo.gif" alt="Animated RLVR compute-savings race: TRACE saves 42.4% rollout compute and PrefixEMA saves 50.0% steps while matching or beating full training" width="100%">

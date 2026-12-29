@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trace-rl"
-version = "0.3.0"
+version = "0.4.0"
 description = "Cut 42%-50% Agentic RL & RLVR rollout compute without accuracy loss (+2.6-2.9 pp MBPP, +2.2 pp HumanEval, +28.3 pp collapse rescue, 128x MoE S16 compression). Drop-in FP32 PrefixEMA, TRACE SNR gate, BF16 deadzone audit & MoE subspace adapters."
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"

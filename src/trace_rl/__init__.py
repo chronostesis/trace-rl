@@ -1,6 +1,6 @@
 """trace-rl: Trajectory-aware checkpoint extrapolation and subspace adapters for RLVR."""
 
-from trace_rl.core.adaptive_probe import AdaptiveGroupProbe
+from trace_rl.core.adaptive_probe import AdaptiveGroupProbe, CrossStepGroupAllocator
 from trace_rl.core.bf16_audit import audit_bf16_deadzone, polar_zero_fraction
 from trace_rl.core.ema import (
     apply_norm_matched_ema,
@@ -32,11 +32,12 @@ from trace_rl.eval.stats import (
     paired_mcnemar_exact,
 )
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "__version__",
     "AdaptiveGroupProbe",
+    "CrossStepGroupAllocator",
     "FP32TrajectoryTracker",
     "FitStats",
     "LengthGuardSelector",

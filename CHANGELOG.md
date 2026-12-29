@@ -5,6 +5,48 @@ All notable changes to `trace-rl` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-29
+
+### Added
+- `trace_rl.core.adaptive_probe.CrossStepGroupAllocator`: single-batch
+  cross-step zero-variance group allocator (`g_active -> g_zero_var`) with
+  selective Turn-1 repair gating (`select_turn1_indices`) to eliminate the
+  serial second-stage decode launch penalty (exported from `trace_rl` and
+  `trace_rl.core`, covered by `31/31` unit tests).
+- `examples/06_online_ema_and_cross_step_alloc.py`: runnable CPU walkthrough
+  combining `OnlineHorizonEMA` and `CrossStepGroupAllocator`.
+
+### Changed
+- **Three-Seed Zero-Extra-Launch Wall-Clock Frontier (`Qwen2.5-Math-1.5B`, `n = 771` MBPP / `n = 492` HE):**
+  eliminating the serial second-stage launch cuts Turn-0 rollouts by
+  **`12.7% ± 1.7%`** (`25.4% ± 3.3%` downsized prompts) and Turn-1 repairs by
+  **`67.6% ± 1.5%`**, reaching **`54.8% ± 4.0%`** (`fast_ema30`),
+  **`61.1% ± 1.8%`** (`online_ema20`), and **`62.8% ± 2.9%`** (`fast_ema24`)
+  real wall-clock net savings. `full60` collapses completely on seed 3
+  (`0.0%` MBPP, `100.0%` truncation, `KL = 0.6228`); all shorter and
+  online-EMA arms rescue it (**`+15.4` to `+17.9 pp`** pooled MBPP,
+  `p <= 1.9e-15`). `online_ema30` (**`43.6% ± 2.6%`** saved, `56.5% ± 1.2%`
+  MBPP, `2.2%` trunc, `KL = 0.0880`) remains the lowest-variance EMA sweet
+  spot; aggressive Turn-1 capping on `fast_ema30/24` exhibits a documented
+  **signal-starvation boundary** on seed 2 (`KL = 0.0547 / 0.0492`, MBPP trunc
+  `30.7% / 33.5%`, `52.1% / 50.6%`), and `stop24` (`54.4%` saved, `1.0%`
+  trunc) outperforms `online_ema24` on HE r0 (`-2.2 pp, p = 0.0192`).
+- **Two-Seed `Qwen3-8B` Hard-Math Scaling & BF16 Regime Flip (`n = 1,000` MATH-500 / `n = 524` L4-5 / `n = 328` OOD HE):**
+  at 8B scale under online GRPO, BF16 rounding zeroes **`99.9%`** (`0.9995`) of
+  stop-step coordinates at `T = 30` on both seeds (`cos = 0.728 / 0.695`),
+  depressing `alpha_ema` to `0.535 / 0.532` and **flipping Theorem 6D's
+  regime classifier on seed 2** (FP32 `0.742 > 0.720` concave vs BF16
+  `0.532 < 0.720` linear). `fp32_ema60` reaches **`77.4% ± 0.0%`** MATH-500
+  (**`+2.2 pp`** vs `full60` `75.2% ± 1.4%`, `46/24, p = 0.0115`; **`+2.6 pp`**
+  vs `fp32_ema30`, `43/17, p = 0.0011`) and **`67.7% ± 0.3%`** Level 4-5
+  (**`+3.8 pp`** vs `full60`, `36/16, p = 0.0078`; **`+3.2 pp`** vs `stop30`,
+  `29/12, p = 0.0115`), with lower truncation (`3.8%` vs `4.1%`), lower KL
+  (`0.0021` vs `0.0028`, `1.33x` lower), lower NLL (`0.6026` vs `0.6032`), and
+  higher OOD HumanEval (`68.9%` vs `68.0%`). At low KL drift (`~0.002`),
+  seed-2 `fp32_ema60` beats `fp32_ema60_norm_matched` by **`+2.6 pp`**
+  MATH-500 (`20/7, p = 0.0192`) and **`+5.0 pp`** Level 4-5 (`16/3, p = 0.0044`),
+  pinning the KL-drift boundary of Theorem 6D norm matching.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added

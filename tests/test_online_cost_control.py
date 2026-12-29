@@ -7,7 +7,7 @@ import math
 import pytest
 import torch
 
-from trace_rl import AdaptiveGroupProbe, OnlineHorizonEMA
+from trace_rl import AdaptiveGroupProbe, CrossStepGroupAllocator, OnlineHorizonEMA
 from trace_rl.core.ema import _theorem_6d_diagnostics
 
 
@@ -131,3 +131,39 @@ def test_adaptive_group_probe_validation() -> None:
         AdaptiveGroupProbe(g_probe=4, g_full=4)
     with pytest.raises(ValueError):
         OnlineHorizonEMA([])
+
+
+def test_cross_step_group_allocator_and_selective_turn1() -> None:
+    alloc = CrossStepGroupAllocator(g_active=4, g_zero_var=2, max_repairs_per_prompt=2)
+    # First epoch: unseen prompts all get g_active=4
+    assert alloc.allocate(["p1", "p2", "p3"]) == [4, 4, 4]
+    flags = alloc.update(
+        ["p1", "p2", "p3"],
+        [[1.0, 1.0, 1.0, 1.0], [0.0, 0.0, 0.0, 0.0], [1.0, 0.0, 1.0, 0.0]],
+    )
+    assert flags == [False, False, True]
+
+    # Second epoch: p1 and p2 downsized to 2, p3 stays 4, new p4 gets 4
+    sizes = alloc.allocate(["p1", "p2", "p3", "p4"])
+    assert sizes == [2, 2, 4, 4]
+
+    # Selective Turn-1: prompt 0 mixed (skip repair), prompt 1 all fail (capped 2), prompt 2 all fail g=2 (repair 2)
+    sel = alloc.select_turn1_indices(
+        passed_flags=[True, False, False, False, False, False, False, False],
+        prompt_indices=[0, 0, 1, 1, 1, 1, 2, 2],
+        n_prompts=3,
+    )
+    assert sel == [2, 3, 6, 7]
+
+    tel = alloc.telemetry()
+    assert tel["total_prompts"] == 7
+    assert tel["downsized_prompts"] == 2
+    assert math.isclose(tel["turn0_saving_frac"], 4.0 / 28.0, rel_tol=1e-12)
+    assert tel["turn1_all_failed"] == 7
+    assert tel["turn1_selected"] == 4
+    assert math.isclose(tel["turn1_saving_frac"], 3.0 / 7.0, rel_tol=1e-12)
+
+    with pytest.raises(ValueError):
+        CrossStepGroupAllocator(g_active=2, g_zero_var=4)
+    with pytest.raises(ValueError):
+        CrossStepGroupAllocator(g_active=4, g_zero_var=1)

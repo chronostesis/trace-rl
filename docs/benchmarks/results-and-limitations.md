@@ -190,6 +190,40 @@ Source: `cycle5_qwen4_s16_complete_2026-12-25/summary.json` (held-out `MBPP-val 
 - **Norm-matched & Haar-random MoE causal controls (`Qwen4-35B-A3B`, `alpha = 50`, 13/14 arms completed):** at matched `||P_S16 Delta||_F`, `S16` (`HE 79.7%`) trails all three Haar-random `R16` controls (`100.0% / 98.4% / 98.4%`; **`0/37`** combined discordant wins, *p* <= `4.88e-4`). At matched full norm `||Delta||_F`, `orth_norm_to_full` (`78.1%`) beats both `full_a50` (`62.5%`, `+15.6 pp`, *p* = `0.00635`) and `s16_norm_to_full` (`60.9%`, `+17.2 pp`, *p* = `0.00342`). `bottom16_norm_to_s16` timed out at cluster window close and is omitted.
 - **Real wall-clock validation — online zero-I/O FP32 EMA & rollout-to-wall-clock gap (single-seed `Qwen2.5-Math-1.5B`):** `online_fp32_ema30` saves **`49.4%`** end-to-end wall-clock (`11.5s` / `0.8%` EMA overhead vs `full60 = 1530.5s`) with `62.6%` MBPP (`+4.3 pp`, *p* = `0.0614`), `29.9%` HE r0, `32.3%` HE r2, and `KL = 0.0936` (**`3.18x`** below `full60` `0.2976`). Serial 2-stage `AdaptiveGroupProbe` (`g=2->4`) skips `70.8%` of prompts (`-35.4%` turn-0 / `-36.8%` turn-1 rollouts) and boosts HE r2 (`34.8%` at 30 steps; `35.4%` at 45 steps), **yet** loses wall-clock (`38.0%` vs `49.4%`) due to a `+10.9 s` (`+61.5%`) serial launch penalty (`skip=8/8` `17.7 s` vs `skip=7/8` `28.6 s`).
 
+## 8. `v0.4.0` Three-Seed Wall-Clock Frontier & Two-Seed `Qwen3-8B` Hard-Math Scaling
+
+### 8.1 Three-Seed Zero-Extra-Launch Wall-Clock Frontier (`Qwen2.5-Math-1.5B`, `n = 771` MBPP / `n = 492` HE)
+
+Single-batch `CrossStepGroupAllocator` + selective Turn-1 repair gating eliminates the serial second-stage launch penalty, downsizing `25.4% ± 3.3%` of prompts to cut Turn-0 rollouts **`12.7% ± 1.7%`** and Turn-1 repairs **`67.6% ± 1.5%`**.
+
+| Arm | Wall-Clock Save | `MBPP r0` (trunc) | `HE r0` | `HE r2` | KL | NLL |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `full60` (collapses on s3) | `0.0%` | `39.3% ± 34.1%` (`35.7%`) | `30.3% ± 2.5%` | `33.5% ± 4.3%` | `0.4110` | `1.1767` |
+| **`online_ema30`** | **`43.6% ± 2.6%`** | `56.5% ± 1.2%` (`2.2%`) | **`31.1% ± 2.2%`** | **`35.6% ± 1.3%`** | `0.0880` (`4.67x↓`) | `0.7390` |
+| `online_ema24` | `53.8% ± 2.6%` | `55.5% ± 3.1%` (`5.6%`) | `28.9% ± 1.4%` | `35.0% ± 0.9%` | `0.0603` | `0.6906` |
+| `online_ema20` | `61.1% ± 1.8%` | `55.0% ± 1.1%` (`7.3%`) | `29.3% ± 2.1%` | **`35.6% ± 1.3%`** | `0.0548` | `0.6780` |
+| **`stop24`** | `54.4% ± 2.5%` | **`57.2% ± 2.4%`** (**`1.0%`**) | **`31.1% ± 1.6%`** | `35.4% ± 1.6%` | `0.1183` | `0.7836` |
+| `fast_ema30` | `54.8% ± 4.0%` | `56.0% ± 3.4%` (`11.7%`) | `29.9% ± 0.6%` | `34.6% ± 1.8%` | `0.0629` | `0.6499` |
+| **`fast_ema24`** | **`62.8% ± 2.9%`** | `54.7% ± 3.8%` (`15.4%`) | `29.9% ± 0.6%` | `33.3% ± 1.4%` | **`0.0524`** | **`0.6427`** |
+
+- **`s3` collapse rescue:** `full60` hit `0.0%` MBPP (`100.0%` trunc, `KL = 0.6228`) on seed 3; all shorter and online-EMA arms rescued it (**`+15.4` to `+17.9 pp`** pooled MBPP, exact McNemar `p <= 1.9e-15`).
+- **`s2` signal-starvation boundary:** `fast_ema30/24` match `online_ema30/24` statistically (`p = 0.749 / 0.624`), yet aggressive Turn-1 capping stalled seed 2 (`KL = 0.0547 / 0.0492`, MBPP trunc `30.7% / 33.5%`, `52.1% / 50.6%`). On `T = 24`, `stop24` beat `online_ema24` on HE r0 (`-2.2 pp, p = 0.0192`). Default to `online_ema30` when stability is paramount.
+
+### 8.2 Two-Seed `Qwen3-8B` Hard-Math Scaling & BF16 Regime Flip (`n = 1,000` MATH-500 / `n = 524` L4-5 / `n = 328` OOD HE)
+
+- **Two-seed BF16 regime flip (`T = 30`):** BF16 zeroes **`99.9%`** (`0.9995`) of coordinates on both seeds (`cos = 0.728` on `s1`, `0.695` on `s2`), depressing `alpha_ema` to `0.535 / 0.532`. On seed 2, this flips Theorem 6D from concave (FP32 `0.742 > 0.720`) to linear (BF16 `0.532 < 0.720`).
+
+| Arm | `MATH-500` | `Level 4-5` | Trunc. | `HE r0` (OOD) | KL | NLL |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `base` (ref., 1 run) | `73.6%` | `61.8%` | `5.6%` | `68.9%` | `0.0000` | `0.6015` |
+| `stop30` | `76.1% ± 0.4%` | `64.5% ± 1.1%` | `3.9%` | `69.2%` | `0.0017` | `0.6021` |
+| `fp32_ema30` | `74.8% ± 1.4%` | `63.4% ± 2.2%` | `4.8%` | **`70.4%`** | **`0.0014`** | **`0.6011`** |
+| `full60` | `75.2% ± 1.4%` | `63.9% ± 3.0%` | `4.1%` | `68.0%` | `0.0028` | `0.6032` |
+| **`fp32_ema60`** | **`77.4% ± 0.0%`** | **`67.7% ± 0.3%`** | **`3.8%`** | `68.9%` | `0.0021` (`1.33x↓`) | `0.6026` |
+
+- **Pooled exact McNemar:** `fp32_ema60 - full60`: MATH-500 **`+2.2 pp`** (`46/24`, *p* = `0.0115`), Level 4-5 **`+3.8 pp`** (`36/16`, *p* = `0.0078`); `fp32_ema60 - stop30`: L4-5 **`+3.2 pp`** (`29/12`, *p* = `0.0115`); `fp32_ema60 - fp32_ema30`: M500 **`+2.6 pp`** (*p* = `0.0011`), L4-5 **`+4.4 pp`** (*p* = `0.0018`).
+- **Low-KL boundary of norm matching (`s2`):** at low KL drift (`~0.002`), unscaled `fp32_ema60` beats `fp32_ema60_norm_matched` by **`+2.6 pp`** MATH-500 (`20/7`, *p* = `0.0192`) and **`+5.0 pp`** Level 4-5 (`16/3`, *p* = `0.0044`).
+
 ---
 
 ## Honest Limitations & Failure Modes

@@ -33,7 +33,20 @@
 
 ---
 
-## What's New in `v0.3.0` — Zero-I/O Online EMA, Adaptive Probing, FP32 Dual Geometry & MoE Causal Controls
+## What's New in `v0.4.0` — `CrossStepGroupAllocator`, 3-Seed `43.6%–62.8%` Wall-Clock Frontier & 2-Seed `Qwen3-8B` Hard-Math Scaling
+
+- **New single-batch cost-control primitive (`31/31` unit tests passing, runnable example `examples/06_online_ema_and_cross_step_alloc.py`):**
+  - `CrossStepGroupAllocator` — assigns `g_active` / `g_zero_var` inside a single batched Turn-0 decode (zero extra serial launch) plus selective Turn-1 repair gating (`select_turn1_indices`).
+- **3-Seed Zero-Extra-Launch Wall-Clock Frontier (`Qwen2.5-Math-1.5B`, `n = 771` MBPP / `n = 492` HE):**
+  - Cuts Turn-0 rollouts **`12.7% ± 1.7%`** (`25.4% ± 3.3%` downsized) and Turn-1 repairs **`67.6% ± 1.5%`**, reaching **`54.8% ± 4.0%`** (`fast_ema30`), **`61.1% ± 1.8%`** (`online_ema20`), and **`62.8% ± 2.9%`** (`fast_ema24`) real wall-clock net savings.
+  - `full60` collapses completely on seed 3 (`0.0%` MBPP, `100.0%` trunc, `KL = 0.6228`); every shorter and online-EMA arm rescues it (**`+15.4` to `+17.9 pp`** pooled MBPP, `p <= 1.9e-15`).
+  - **Honest production boundary:** `online_ema30` (**`43.6% ± 2.6%`** saved, `56.5% ± 1.2%` MBPP, `2.2%` trunc, `KL = 0.0880`) is the lowest-variance EMA sweet spot; aggressive Turn-1 capping on `fast_ema30/24` triggers signal starvation on seed 2 (`KL = 0.0547 / 0.0492`, trunc `30.7% / 33.5%`, MBPP `52.1% / 50.6%`), and `stop24` (`54.4%` saved, `1.0%` trunc) beats `online_ema24` on HE r0 (`-2.2 pp`, `p = 0.0192`).
+- **2-Seed `Qwen3-8B` Hard-Math Scaling & BF16 Regime Flip (`n = 1,000` MATH-500 / `n = 524` L4–5 / `n = 328` OOD HE):**
+  - Under online 8B GRPO, BF16 zeroes **`99.9%`** (`0.9995`) of coordinates at `T = 30` on both seeds (`cos = 0.728 / 0.695`), depressing `alpha_ema` to `0.535 / 0.532` and **flipping Theorem 6D on seed 2** (FP32 `0.742 > 0.720` concave vs BF16 `0.532 < 0.720` linear).
+  - `fp32_ema60` hits **`77.4% ± 0.0%`** MATH-500 (**`+2.2 pp`** vs `full60` `75.2% ± 1.4%`, `46/24`, `p = 0.0115`) and **`67.7% ± 0.3%`** Level 4–5 (**`+3.8 pp`** vs `full60`, `36/16`, `p = 0.0078`; **`+3.2 pp`** vs `stop30`, `29/12`, `p = 0.0115`), with lower truncation (`3.8%` vs `4.1%`), lower KL (`0.0021` vs `0.0028`), lower NLL (`0.6026` vs `0.6032`), and higher OOD HumanEval (`68.9%` vs `68.0%`).
+  - **KL-drift boundary:** on seed 2 at low KL (`~0.002`), unscaled `fp32_ema60` outperforms `fp32_ema60_norm_matched` by **`+2.6 pp`** MATH-500 (`20/7`, `p = 0.0192`) and **`+5.0 pp`** Level 4–5 (`16/3`, `p = 0.0044`).
+
+## Earlier in `v0.3.0` — Zero-I/O Online EMA, Adaptive Probing, FP32 Dual Geometry & MoE Causal Controls
 
 - **New zero-overhead cost-control primitives (`30/30` unit tests passing):**
   - `OnlineHorizonEMA` — zero-disk-I/O streaming FP32 prefix-EMA accumulator with automatic Theorem 6D `sqrt(v_K)` operator selection (`prefix_ema` vs `norm_matched_ema`).
