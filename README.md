@@ -9,9 +9,10 @@
 [![PyTorch 2.1+](https://img.shields.io/badge/PyTorch-2.1%2B-EE4C2C.svg)](https://pytorch.org/)
 [![CI](https://img.shields.io/badge/CI-pytest-2EA44F.svg)](.github/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-MkDocs_Material-526CFE.svg)](docs/index.md)
+[![Technical Report](https://img.shields.io/badge/Technical_Report-PDF_(42p)-B31B1B.svg)](https://chronostesis.github.io/trace-rl/assets/trace_rl_technical_report_v1.pdf)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**English** | [中文](README_zh.md)
+**English** | [中文](README_zh.md) | [Technical Report (PDF)](https://chronostesis.github.io/trace-rl/assets/trace_rl_technical_report_v1.pdf) | [Docs](https://chronostesis.github.io/trace-rl/)
 
 <br>
 
@@ -287,14 +288,23 @@ We publish negative results and failure modes prominently so you do not waste co
 
 ## Citation
 
-If you use `trace-rl` in your research, please cite the software release below (the accompanying technical paper is forthcoming; see also [CITATION.cff](CITATION.cff)):
+If you use `trace-rl` in your research, please cite the accompanying [Technical Report (PDF, 42 pages)](https://chronostesis.github.io/trace-rl/assets/trace_rl_technical_report_v1.pdf) and software release below (see also [CITATION.cff](CITATION.cff)):
 
 ```bibtex
+@techreport{wang2026tracerl,
+  title       = {Dual Geometry, BF16 Quantization, and Horizon-Aware Denoising in RLVR: From Capacity Limits to 56.8B MoE Subspaces},
+  author      = {Pengbo Wang},
+  year        = {2026},
+  month       = dec,
+  institution = {TRACE-RL Open-Source Technical Report v0.4.0},
+  url         = {https://chronostesis.github.io/trace-rl/assets/trace_rl_technical_report_v1.pdf}
+}
+
 @software{chronostesis_trace_rl_2026,
   title  = {trace-rl: Cut Agentic RL and RLVR Rollout Compute with Prefix EMA, TRACE Extrapolation, BF16 Audits, and S16 MoE Subspace Adapters},
   author = {Chronostesis},
   year   = {2026},
   url    = {https://github.com/chronostesis/trace-rl},
-  note   = {v0.2.0 (Apache-2.0). Accompanying technical paper forthcoming.}
+  note   = {v0.4.0 (Apache-2.0).}
 }
 ```

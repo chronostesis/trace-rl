@@ -2,6 +2,8 @@
 
 **`trace-rl` v0.4.0** (Apache-2.0, by [Chronostesis](https://github.com/chronostesis)) is a lightweight diagnostic, denoising, extrapolation, and MoE subspace-compression toolkit for **Agentic RL & RLVR** post-training (coding agents, verifiable rewards).
 
+> **Technical Report (42 pages):** [Download / Read PDF](assets/trace_rl_technical_report_v1.pdf) &middot; [GitHub Repo](https://github.com/chronostesis/trace-rl) &middot; [Release v0.4.0](https://github.com/chronostesis/trace-rl/releases/tag/v0.4.0)
+
 <p align="center">
   <img src="assets/trace_savings_demo.gif" alt="Animated RLVR compute-savings race: TRACE saves 42.4% rollout compute and PrefixEMA saves 50.0% steps while matching or beating full training" width="100%">
 </p>
@@ -29,7 +31,7 @@
 - **Deciding on a recipe?** Read [When to Use What](guides/when-to-use-what.md), [KL Calibration](guides/kl-calibration.md), and [Memory & Systems](guides/memory-and-systems.md).
 - **Working with MoE?** See [MoE Subspace (`S16`)](guides/moe-subspace.md).
 - **Looking for proofs & verified numbers?** Jump to [Theory Overview (Pillars 5–7)](theory/pillars-overview.md) and [Results & Honest Limitations](benchmarks/results-and-limitations.md).
-- **Project links:** [GitHub README](https://github.com/chronostesis/trace-rl/blob/main/README.md) &middot; [中文 README](https://github.com/chronostesis/trace-rl/blob/main/README_zh.md) &middot; [Examples](https://github.com/chronostesis/trace-rl/blob/main/examples/01_quickstart_ema_3lines.py) &middot; [CPU Theory Verification](https://github.com/chronostesis/trace-rl/blob/main/benchmarks/reproduce/README.md) &middot; [License](https://github.com/chronostesis/trace-rl/blob/main/LICENSE).
+- **Project links:** [Technical Report (PDF)](assets/trace_rl_technical_report_v1.pdf) &middot; [GitHub README](https://github.com/chronostesis/trace-rl/blob/main/README.md) &middot; [中文 README](https://github.com/chronostesis/trace-rl/blob/main/README_zh.md) &middot; [Examples](https://github.com/chronostesis/trace-rl/blob/main/examples/01_quickstart_ema_3lines.py) &middot; [CPU Theory Verification](https://github.com/chronostesis/trace-rl/blob/main/benchmarks/reproduce/README.md) &middot; [License](https://github.com/chronostesis/trace-rl/blob/main/LICENSE).
 
 ## Core Empirical Snapshot (Verified)
 
