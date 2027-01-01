@@ -26,6 +26,7 @@ from trace_rl.core.moe_s16 import (
 )
 from trace_rl.core.online_ema import OnlineHorizonEMA
 from trace_rl.core.snr_gate import FitStats, Rank1SNRExtrapolator
+from trace_rl.core.stop_monitor import OnlineStopMonitor, StopDecision, StopSnapshot
 from trace_rl.eval.stats import (
     aggregate_multiseed,
     paired_bootstrap_compare,
@@ -47,8 +48,11 @@ __all__ = [
     "FitStats",
     "LengthGuardSelector",
     "OnlineHorizonEMA",
+    "OnlineStopMonitor",
     "Rank1SNRExtrapolator",
     "S16NativeExperts",
+    "StopDecision",
+    "StopSnapshot",
     "aggregate_multiseed",
     "apply_gram_orth_to_params",
     "apply_norm_matched_ema",

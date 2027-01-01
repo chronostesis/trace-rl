@@ -26,6 +26,7 @@ from trace_rl.core.moe_s16 import (
 )
 from trace_rl.core.online_ema import OnlineHorizonEMA
 from trace_rl.core.snr_gate import FitStats, Rank1SNRExtrapolator
+from trace_rl.core.stop_monitor import OnlineStopMonitor, StopDecision, StopSnapshot
 
 __all__ = [
     "AdaptiveGroupProbe",
@@ -34,8 +35,11 @@ __all__ = [
     "FitStats",
     "LengthGuardSelector",
     "OnlineHorizonEMA",
+    "OnlineStopMonitor",
     "Rank1SNRExtrapolator",
     "S16NativeExperts",
+    "StopDecision",
+    "StopSnapshot",
     "apply_norm_matched_ema",
     "apply_radial_shrinkage",
     "audit_bf16_deadzone",
