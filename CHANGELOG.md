@@ -5,6 +5,22 @@ All notable changes to `trace-rl` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2027-01-01
+
+### Added
+- `trace_rl.gram_orth`: calibration-free row-wise right-acting FP32 Gram-Orthogonal gradient damping (`compute_weight_gram_basis`, `gram_orth_damp_grad`, `apply_gram_orth_to_params`), matching Paper 3's exact pre-clipping, pre-BF16-rounding pipeline (~2 MiB basis across 16L OLMoE, 0 extra rollouts, 0.53% projection overhead; 36/36 tests passing including `tests/test_gram_orth.py`).
+- `assets/paper3/`: pure-white redesigned vector-rendered figures from Paper 3 (`fig1_paper3_hero_art.{png,svg}`, `fig_method_gramorth.png`, `fig3_fisher_curvature_trap.png`, `fig4_causal_dissociation.png`, `fig5_gramorth_control.png`).
+
+### Verified Experimental Additions (Cycles 10–13)
+- **Paper 3 (arXiv preprint 2027):** *Low-Dimensional Existence Is Not Functional Sufficiency*.
+  - `11452` (16L OLMoE): `G_W` vs. `Σ_h` overlap `4.43% / 4.83%` (`||K||_2 = 1.0`), deep Rayleigh `6.96× / 7.99×`, real finite-diff KL `-13.1% / -25.4%`, Step 8 BF16 energy survival `17.27%` mean (`L15: 31.76%`, `99.87%` zero).
+  - `11454` (actual-gradient Fisher & eng. audit): `Q(U)` predicts empirical KL monotonically (`Spearman ρ = 0.7784`, `n=36`); `actual_S16` is `43.9×–59.4×` above `actual_R16`; offline `eigh` `2.56 s`, per-step projection `290.0 ms` (`0.53%` of `54.8 s` step), basis `2.0 MiB`.
+  - `11455–11457` (5-method × 3-seed coding uniqueness, `lr=1e-2`): calib-free `GramOrth` cuts KL `-30.2%` (`3/3↓`), achieves tightest MBPP SD (`±0.78%`), and highest OOD HumanEval (`34.55 ± 1.41%`).
+  - `11465` (6-arm clip/order ablation, coding `s1`): removing clipping (`gram_clip_inf`) explodes KL to `0.0675` (HE `31.10%`); `s16_only_train` lowest MBPP (`43.19%`); `proj→clip` KL `.0021` vs `clip→proj` `.0024`.
+  - `11041` (56.82B `Qwen4-35B-A3B` 3rd-trajectory causal surgery, 13 arms): BF16 L39 zero `99.90%` yet **`35.67%`** energy survives; norm-matched HE `orth` `98.4%` vs `s16` `90.6%` (`+7.8 pp`, `p=0.0625`); non-saturated `MATH-500 L3–5` mixed/null; 56.8B Fisher/KL probes underflow BF16 ULP (`0.0000`).
+  - `11437` (56.82B `Qwen4-35B-A3B` 1-seed live online `GramOrth`, `lr=0.08`, 3L surgical): `gram_damp_g010` HE `100.0%` & M500 `60.0%` vs `std_grpo` `95.3% / 55.0%` & `gram_proj_g000` `93.8% / 53.8%` (`+6.25 pp` on both, `p=0.125`); `s16_only_train` lowest M500 (`52.5%`). Single-seed directional evidence.
+- **Paper 2 update:** 3rd `Qwen3-8B` hard-math seed (`s3`: `full60 78.0%`, `fp32_ema60 77.0%`, `p=0.383`, norm-matched HE `70.1%`, `48.05%` net saving) and 1.5B conditional-VAE endpoint diagnostic (`vae_trust_region relL2=0.765` vs `linear_extrap 1.088`, yet ties `stop30` functionally `57.59% vs 57.98%` MBPP).
+
 ## [0.4.0] - 2026-12-29
 
 ### Added

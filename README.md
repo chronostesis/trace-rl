@@ -34,6 +34,31 @@
 
 ---
 
+## What's New in `v0.5.0` — `GramOrth` (Paper 3 on arXiv), 56.82B `Qwen4` Live Online & 3-Paper Unified Program
+
+<p align="center">
+  <img src="assets/paper3/fig1_paper3_hero_art.png" alt="Paper 3 Narrative Figure 1: Low-Dimensional Existence Is Not Functional Sufficiency — Low-Rank Illusion, Curvature Trap, and GramOrth Control" width="100%">
+</p>
+
+- **New calibration-free MoE RLVR primitive (`trace_rl.gram_orth`, `36/36` unit tests passing):**
+  - `compute_weight_gram_basis` — one-time FP64 eigendecomposition of `G_W = sum_e W_e^T W_e` (`2.0 MiB` basis across 16L OLMoE, `0` extra rollouts).
+  - `gram_orth_damp_grad` — 6-line row-wise right-acting FP32 damping applied *before* global clipping and BF16 cast (`290 ms/step`, **`0.53%`** of `54.8 s` step time).
+
+```python
+from trace_rl import compute_weight_gram_basis, gram_orth_damp_grad
+
+B16 = compute_weight_gram_basis(expert_weights, rank=16)   # once, FP64 -> FP32 [H, 16]
+# Every RLVR step (after backward, BEFORE clip_grad_norm_ and BF16 cast):
+gram_orth_damp_grad(param.grad, B16, gamma=0.10)           # keep orth + damp S16 to 10%
+```
+
+- **Paper 3 — *Low-Dimensional Existence Is Not Functional Sufficiency* (arXiv preprint, 2027):**
+  - `G_W` vs. `Σ_h` decoupling (`11452`, 16L OLMoE): only **`4.43% / 4.83%`** overlap (`||K||_2 = 1.0`), yet `S16` sustains `6.96×–7.99×` deep Rayleigh curvature and `25.3×–36.3×` Fisher amplification (`11454`: actual-gradient `Q(U)` predicts empirical KL with **Spearman `ρ = 0.7784`**, `actual_S16` `44–59×` `actual_R16`).
+  - **5-Method × 3-Seed Coding Uniqueness (`11455–11457`, `lr=1e-2`):** calibration-free `GramOrth` cuts KL **`-30.2%`** (`3/3↓`), attains lowest MBPP SD (**`±0.78%`**), and highest OOD HumanEval (**`34.55 ± 1.41%`**) vs. `std_grpo` (`31.91%`), `fisher_diag` (`32.11%`), `actgram` (`33.13%`, lowest KL `.0021`, calib-req.), and `rand16` (`33.74%`, SD `±1.95%`).
+  - **Clipping Interaction (`11465`, coding `s1`):** removing clipping (`gram_clip_inf`) explodes KL to **`0.0675`** (HE `31.10%`); `s16_only_train` scores lowest on MBPP (`43.19%`); `proj→clip` (`.0021`) edges `clip→proj` (`.0024`).
+  - **56.82B `Qwen4-35B-A3B` (`11041` + `11437`, exit 0):** BF16 L39 zeroes `99.90%` coordinates yet retains **`35.67%`** squared energy; norm-matched causal HE `orth` **`98.4%`** vs. `s16` `90.6%` (`+7.8 pp`, `p=0.0625`); single-seed live online `gram_damp_g010` (`lr=0.08`, 3L surgical) reaches **HE `100.0%` & MATH-500 L3–5 `60.0%`** vs. `std_grpo` (`95.3% / 55.0%`), `gram_proj_g000` (`93.8% / 53.8%`), and `s16_only_train` (`52.5%` M500). *Caveats: single-seed underpowered (`p≥0.125`), BF16 ULP underflow on 56.8B Fisher/KL probes, non-saturated causal math null on `11041`.*
+- **Updated Paper 2 evidence:** `Qwen3-8B` hard-math `s3` (`full60 78.0%`, `fp32_ema60 77.0%`, `p=0.383`, norm-matched OOD HE `70.1%`, `48.05%` net saving) and 1.5B VAE endpoint diagnostic (`vae_trust_region relL2=0.765` vs. `linear_extrap 1.088`, yet ties `stop30` functionally `57.59% vs. 57.98%` MBPP).
+
 ## What's New in `v0.4.0` — `CrossStepGroupAllocator`, 3-Seed `43.6%–62.8%` Wall-Clock Frontier & 2-Seed `Qwen3-8B` Hard-Math Scaling
 
 - **New single-batch cost-control primitive (`31/31` unit tests passing, runnable example `examples/06_online_ema_and_cross_step_alloc.py`):**

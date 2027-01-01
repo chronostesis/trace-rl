@@ -31,8 +31,13 @@ from trace_rl.eval.stats import (
     paired_bootstrap_compare,
     paired_mcnemar_exact,
 )
+from trace_rl.gram_orth import (
+    apply_gram_orth_to_params,
+    compute_weight_gram_basis,
+    gram_orth_damp_grad,
+)
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "__version__",
@@ -45,11 +50,14 @@ __all__ = [
     "Rank1SNRExtrapolator",
     "S16NativeExperts",
     "aggregate_multiseed",
+    "apply_gram_orth_to_params",
     "apply_norm_matched_ema",
     "apply_radial_shrinkage",
     "audit_bf16_deadzone",
     "compute_ema_geometry",
     "compute_moe_gram_basis",
+    "compute_weight_gram_basis",
+    "gram_orth_damp_grad",
     "horizon_aware_prefix_ema",
     "is_target_2d_tensor",
     "load_state_dict_any",

@@ -139,7 +139,7 @@ def test_horizon_aware_prefix_ema_exports_and_geometry_compat() -> None:
     assert trace_rl.core.horizon_aware_prefix_ema is horizon_aware_prefix_ema
     assert "horizon_aware_prefix_ema" in trace_rl.__all__
     assert "horizon_aware_prefix_ema" in trace_rl.core.__all__
-    assert trace_rl.__version__ == "0.4.0"
+    assert trace_rl.__version__ == "0.5.0"
 
     # compute_ema_geometry surfaces recommended_operator alongside legacy keys.
     base = {"w": torch.zeros(4)}

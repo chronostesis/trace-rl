@@ -34,6 +34,31 @@
 
 ---
 
+## `v0.5.0` 新特性 — `GramOrth`（Paper 3 已投 arXiv）、56.82B `Qwen4` 实时在线验证与三篇联合体系
+
+<p align="center">
+  <img src="assets/paper3/fig1_paper3_hero_art.png" alt="Paper 3 叙事图一：低秩存在不等于功能充分——低秩幻觉、曲率陷阱与 GramOrth 控制" width="100%">
+</p>
+
+- **全新免校准 MoE RLVR 原语（`trace_rl.gram_orth`，`36/36` 单元测试全部通过）：**
+  - `compute_weight_gram_basis` — 一次性 FP64 特征分解 `G_W = sum_e W_e^T W_e`（16 层 OLMoE 持久化基仅 **`2.0 MiB`**，`0` 额外 rollout）。
+  - `gram_orth_damp_grad` — 6 行 FP32 右乘软阻尼，严格置于全局梯度裁剪与 BF16 回写**之前**（`290 ms/step`，仅占 `54.8 s` 步时的 **`0.53%`**）。
+
+```python
+from trace_rl import compute_weight_gram_basis, gram_orth_damp_grad
+
+B16 = compute_weight_gram_basis(expert_weights, rank=16)   # 一次性离线 FP64 -> FP32 [H, 16]
+# 每步反向传播后、clip_grad_norm_ 与 BF16 回写之前：
+gram_orth_damp_grad(param.grad, B16, gamma=0.10)           # 保留正交补，将 S16 阻尼至 10%
+```
+
+- **Paper 3 — *Low-Dimensional Existence Is Not Functional Sufficiency*（arXiv 预印本 2027）：**
+  - `G_W` 与 `Σ_h` 强解耦（`11452`, 16L OLMoE）：重叠度仅 **`4.43% / 4.83%`**（`||K||_2 = 1.0`），但深层 Rayleigh 曲率达 `6.96×–7.99×`、Fisher 放大 `25.3×–36.3×`（`11454` 真实梯度 `Q(U)` 预测实测 KL **Spearman `ρ = 0.7784`**，`actual_S16` 为 `actual_R16` 的 `44–59×`）。
+  - **5 方法 × 3 种子编程唯一性对照（`11455–11457`, `lr=1e-2`）：** 免校准 `GramOrth` KL 降 **`-30.2%`**（`3/3↓`）、MBPP 方差最紧（**`±0.78%`**）、OOD HumanEval 最高（**`34.55 ± 1.41%`**）。
+  - **裁剪依赖消融（`11465`, coding `s1`）：** 去掉裁剪（`gram_clip_inf`）KL 飙升至 **`0.0675`**（HE `31.10%`），证实 GramOrth 与梯度裁剪互补；`s16_only_train` MBPP 最低（`43.19%`）。
+  - **56.82B `Qwen4-35B-A3B` 实测（`11041` + `11437`, exit 0）：** L39 BF16 归零 `99.90%` 仍存活 **`35.67%`** 能量；等范数因果 HE `orth` **`98.4%`** vs `s16` `90.6%`（`+7.8 pp, p=0.0625`）；单种子在线 `gram_damp_g010`（`lr=0.08`）达 **HE `100.0%` & M500 L3–5 `60.0%`**，领先 `std_grpo`（`95.3% / 55.0%`）与硬投影 `g=0`（`93.8% / 53.8%`）。*边界声明：单种子方向性结果（`p≥0.125`），56.8B Fisher/KL 探针受 BF16 下溢限制。*
+- **Paper 2 补充：** `Qwen3-8B` 难题数学 `s3`（`full60 78.0%`, `fp32_ema60 77.0%`, `p=0.383`, 等范数 OOD HE `70.1%`, 净省 `48.05%`）与 1.5B VAE 终点预测诊断（`relL2 0.765` vs 线性外推 `1.088`，功能上仍与 `stop30` 持平）。
+
 ## `v0.4.0` 新特性 — `CrossStepGroupAllocator`、3 种子 `43.6%–62.8%` 墙钟前沿与 2 种子 `Qwen3-8B` 难题数学扩展
 
 - **全新单 batch 零额外 launch 成本控制原语（`31/31` 单元测试通过，附可运行示例 `examples/06_online_ema_and_cross_step_alloc.py`）：**
