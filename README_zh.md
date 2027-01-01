@@ -44,6 +44,7 @@
   - `compute_weight_gram_basis` — 一次性 FP64 特征分解 `G_W = sum_e W_e^T W_e`（16 层 OLMoE 持久化基仅 **`2.0 MiB`**，`0` 额外 rollout）。
   - `gram_orth_damp_grad` — 6 行 FP32 右乘软阻尼，严格置于全局梯度裁剪与 BF16 回写**之前**（`290 ms/step`，仅占 `54.8 s` 步时的 **`0.53%`**）。
   - `OnlineStopMonitor` — 零额外 rollout 的 FP32 在线最优停机控制器（纯前向 `dev_nll` 回弹 + `KL/截断` 守卫 + `zero_var` 饱和停机 + 定理 6D 算子选择，示例 `examples/07_online_stop_monitor_and_gram_orth.py`）。
+  - **3 种子 A6000 端到端实测（`11525–11527`, `Qwen2.5-Math-1.5B`）：** 3/3 种子均在 **`step=18`**（`dev_nll_rebound`、KL 爆炸前）精准自动停机，计入全部监控开销后净省 **`65.36% ± 0.77%`** 真实墙钟算力；**MBPP `58.37% ± 1.03%`**（最高且最稳，优于 `full60 56.68%` / `ema30 57.07%` / `stop30 57.98%`）、**截断率最低 `8.69%`**（vs. `24.64% / 27.50%`）、**KL 最低 `0.0534`**（比 `full60` 低 **`7.3×`**；OOD HE `31.10%` vs. `31.50%`）。
   - **三篇统一技术报告 v2（PDF）：** [`docs/assets/trace_rl_technical_report_v2.pdf`](docs/assets/trace_rl_technical_report_v2.pdf)（完整整合 Paper 1–3 与 Cycles 10–13 实证）。
 
 ```python

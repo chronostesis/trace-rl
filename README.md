@@ -44,6 +44,7 @@
   - `compute_weight_gram_basis` — one-time FP64 eigendecomposition of `G_W = sum_e W_e^T W_e` (`2.0 MiB` basis across 16L OLMoE, `0` extra rollouts).
   - `gram_orth_damp_grad` — 6-line row-wise right-acting FP32 damping applied *before* global clipping and BF16 cast (`290 ms/step`, **`0.53%`** of `54.8 s` step time).
   - `OnlineStopMonitor` — zero-rollout FP32 stopping controller combining pure-forward `dev_nll` rebound, KL/truncation safety guards, `zero_var_waste` saturation, and Theorem 6D operator selection (`examples/07_online_stop_monitor_and_gram_orth.py`).
+  - **Live 3-seed A6000 validation (`11525–11527`, `Qwen2.5-Math-1.5B`):** fires at exact **Step 18** (`dev_nll_rebound`) on 3/3 seeds before KL explodes, saving **`65.36% ± 0.77%`** real wall-clock compute (incl. monitor overhead) while beating `full60` (`56.68%`), `ema30` (`57.07%`), and `stop30` (`57.98%`) on MBPP (**`58.37% ± 1.03%`**), lowest truncation (**`8.69%`** vs. `24.64% / 27.50%`), and lowest KL (**`0.0534`**, **`7.3×` lower** than `full60`; OOD HE `31.10%` vs. `31.50%`).
   - **Unified Technical Report v2 (PDF):** [`docs/assets/trace_rl_technical_report_v2.pdf`](docs/assets/trace_rl_technical_report_v2.pdf) (synthesizing Papers 1–3 + Cycles 10–13).
 
 ```python
