@@ -40,9 +40,11 @@
   <img src="assets/paper3/fig1_paper3_hero_art.png" alt="Paper 3 叙事图一：低秩存在不等于功能充分——低秩幻觉、曲率陷阱与 GramOrth 控制" width="100%">
 </p>
 
-- **全新免校准 MoE RLVR 原语（`trace_rl.gram_orth`，`36/36` 单元测试全部通过）：**
+- **全新免校准 MoE RLVR 原语（`trace_rl.gram_orth`，全套 `42/42` 单元测试通过，含 `OnlineStopMonitor`）：**
   - `compute_weight_gram_basis` — 一次性 FP64 特征分解 `G_W = sum_e W_e^T W_e`（16 层 OLMoE 持久化基仅 **`2.0 MiB`**，`0` 额外 rollout）。
   - `gram_orth_damp_grad` — 6 行 FP32 右乘软阻尼，严格置于全局梯度裁剪与 BF16 回写**之前**（`290 ms/step`，仅占 `54.8 s` 步时的 **`0.53%`**）。
+  - `OnlineStopMonitor` — 零额外 rollout 的 FP32 在线最优停机控制器（纯前向 `dev_nll` 回弹 + `KL/截断` 守卫 + `zero_var` 饱和停机 + 定理 6D 算子选择，示例 `examples/07_online_stop_monitor_and_gram_orth.py`）。
+  - **三篇统一技术报告 v2（PDF）：** [`docs/assets/trace_rl_technical_report_v2.pdf`](docs/assets/trace_rl_technical_report_v2.pdf)（完整整合 Paper 1–3 与 Cycles 10–13 实证）。
 
 ```python
 from trace_rl import compute_weight_gram_basis, gram_orth_damp_grad

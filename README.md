@@ -40,9 +40,11 @@
   <img src="assets/paper3/fig1_paper3_hero_art.png" alt="Paper 3 Narrative Figure 1: Low-Dimensional Existence Is Not Functional Sufficiency — Low-Rank Illusion, Curvature Trap, and GramOrth Control" width="100%">
 </p>
 
-- **New calibration-free MoE RLVR primitive (`trace_rl.gram_orth`, `36/36` unit tests passing):**
+- **New calibration-free MoE RLVR primitive (`trace_rl.gram_orth`, `42/42` unit tests passing incl. `OnlineStopMonitor`):**
   - `compute_weight_gram_basis` — one-time FP64 eigendecomposition of `G_W = sum_e W_e^T W_e` (`2.0 MiB` basis across 16L OLMoE, `0` extra rollouts).
   - `gram_orth_damp_grad` — 6-line row-wise right-acting FP32 damping applied *before* global clipping and BF16 cast (`290 ms/step`, **`0.53%`** of `54.8 s` step time).
+  - `OnlineStopMonitor` — zero-rollout FP32 stopping controller combining pure-forward `dev_nll` rebound, KL/truncation safety guards, `zero_var_waste` saturation, and Theorem 6D operator selection (`examples/07_online_stop_monitor_and_gram_orth.py`).
+  - **Unified Technical Report v2 (PDF):** [`docs/assets/trace_rl_technical_report_v2.pdf`](docs/assets/trace_rl_technical_report_v2.pdf) (synthesizing Papers 1–3 + Cycles 10–13).
 
 ```python
 from trace_rl import compute_weight_gram_basis, gram_orth_damp_grad
