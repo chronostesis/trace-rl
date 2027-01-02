@@ -310,6 +310,14 @@ We publish negative results and failure modes prominently so you do not waste co
 - To report a vulnerability, see [SECURITY.md](SECURITY.md).
 - Release history: [CHANGELOG.md](CHANGELOG.md).
 
+## Acknowledgments
+
+<p align="center">
+  <img src="docs/assets/nini_cat_acknowledgment.svg" alt="Special Thanks to Nini" width="640" />
+</p>
+
+Special thanks to **Nini** 🐱 for warm companionship and encouragement throughout late-night RLVR experiments and writing.
+
 ## License
 
 `trace-rl` is released under the [Apache License 2.0](LICENSE).

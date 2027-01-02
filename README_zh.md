@@ -310,6 +310,14 @@ flowchart TD
 - 安全漏洞报告流程请见 [SECURITY.md](SECURITY.md)。
 - 版本变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
+## 致谢
+
+<p align="center">
+  <img src="docs/assets/nini_cat_acknowledgment.svg" alt="致谢 Nini" width="640" />
+</p>
+
+特别致谢 **Nini** 🐱 在无数个深夜实验与写作中的温暖陪伴与鼓励。
+
 ## 开源协议
 
 `trace-rl` 基于 [Apache License 2.0](LICENSE) 开源。
